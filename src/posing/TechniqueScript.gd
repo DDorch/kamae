@@ -29,7 +29,7 @@ var report := {"phases": [], "errors": []}
 
 ## Every move do_move knows, by its verb (the key that names it).
 const VERBS := ["attack", "from_pose", "place", "move", "pivot", "turn_foot", "step", "hanmi", "drop_hips",
-	"kneel", "stand", "lean", "bend", "straighten", "hand", "elbow", "arm_down", "grab", "refit", "release",
+	"kneel", "stand", "lean", "bend", "straighten", "hand", "elbow", "arm", "arm_down", "grab", "refit", "release",
 	"fingers", "ukemi", "ground", "weapon", "look", "where", "settle"]
 const DEFAULT_SKEWS := [0.0, 30.0, -30.0, 45.0, -45.0]
 ## Who looks where, by figure id: "uke1.Head" (a bone of anyone), "none", or [right, up, forward]
@@ -100,6 +100,8 @@ func run(script: Dictionary, out_dir: String) -> Dictionary:
 			r.fall = {}
 		for move in phase.get("do", []):
 			await do_move(move)
+		for probe in phase.get("probe", []):
+			_run_probe(probe)
 		if not phase.get("save", true):
 			continue
 		var pose_name := "%s %s" % [name, phase_name]
@@ -196,6 +198,8 @@ func do_move(m: Dictionary) -> void:
 		await st.settle(2)
 	elif m.has("hand"):
 		await _hand(m)
+	elif m.has("arm"):
+		await _arm(m)
 	elif m.has("elbow"):
 		var p := _part(m["elbow"])
 		var r := _rig(p[0])
@@ -388,6 +392,7 @@ func _hand(m: Dictionary) -> void:
 	if m.has("palm") or m.has("point"):
 		limb.target.global_transform = Transform3D(_hand_basis(r, p[1], m), goal)
 		limb.set_orient_to_target(true)
+		limb.hand_orient.neutral = bool(m.get("wrist_neutral", false))
 	else:
 		limb.target.global_position = goal
 	limb.reset_pole()
@@ -455,6 +460,150 @@ func _hand_basis(r: CharacterRig, side: String, m: Dictionary) -> Basis:
 	var want := Basis(f, pl, f.cross(pl))
 	var had := Basis(f0, p0, f0.cross(p0))
 	return (want * had.inverse() * hand_rest.basis.orthonormalized()).orthonormalized()
+
+
+## "arm": poses the whole arm, not only the hand. "elev" raises the upper arm above the
+## horizontal (degrees, in the figure's sagittal plane), "out" abducts it sideways, "elbow"
+## flexes the elbow (0 = straight, 155 = folded hard), and "palm"/"point"/"curl" orient the
+## hand exactly like "hand" does. The wrist target is worked out by FK (upper arm and forearm
+## lengths read from the rest pose) so the IK chain realizes the asked elevation and flexion
+## instead of the hand sliding to its own reachable corner; the arm stays in IK so
+## TwistFollow, HandOrient and grips keep working as they do for "hand".
+func _arm(m: Dictionary) -> void:
+	var p := _part(m["arm"])
+	var r := _rig(p[0])
+	var side: String = p[1]
+	var limb: Limb = r.limbs[side + "Arm"]
+	if limb.mode != Limb.Mode.IK:
+		await ctrl.set_limb_mode(r, side + "Arm", Limb.Mode.IK)
+	var b := _flat_basis(r)
+	var la := limb_length(r, side, "UpperArm", "LowerArm")
+	var lf := limb_length(r, side, "LowerArm", "Hand")
+	var right := Vector3(1.0, 0.0, 0.0)
+	# The asked pose: upper arm elevated "elev" above the horizontal (abducted "out"), elbow
+	# flexed "elbow" (0 straight), the forearm folded in the plane of the bend. The chain is
+	# worked out by hand into an exact wrist target and an exact elbow pole for the IK, which
+	# keeps TwistFollow/HandOrient/grips working and, at a reachable target, realises the
+	# asked flexion; at an unreachable one the hand stops short as everywhere else in the rig.
+	var e := deg_to_rad(float(m.get("elev", 45.0)))
+	var a := deg_to_rad(float(m.get("out", 0.0)))
+	var f := deg_to_rad(clampf(float(m.get("elbow", 60.0)), 0.0, 155.0))
+	var d1 := Vector3(sin(a) * cos(e), sin(e), cos(a) * cos(e))
+	var hinge := right - d1 * right.dot(d1)
+	if hinge.length() < 1e-4:
+		hinge = right
+	hinge = hinge.normalized()
+	var d1w := (b * d1).normalized()
+	var d2w := (b * d1.rotated(hinge, -f)).normalized()
+	var shoulder: Vector3 = r.bone_world_transform(side + "UpperArm").origin
+	var elbow := shoulder + la * d1w
+	var wrist := elbow + lf * d2w
+	# Optional wrist override: "to" a bone of anyone plus "offset" in that figure's frame,
+	# so the cut can be asked to land on a spot (a forehead, a crown) whatever the angles.
+	if m.has("to"):
+		var t := _part(m["to"])
+		var tr := _rig(t[0])
+		wrist = tr.bone_world_transform(t[1]).origin + _flat_basis(tr) * _local3(m.get("offset", [0.0, 0.0, 0.0]))
+	if m.has("palm") or m.has("point"):
+		limb.target.global_transform = Transform3D(_hand_basis(r, side, m), wrist)
+		limb.set_orient_to_target(true)
+		limb.hand_orient.neutral = bool(m.get("wrist_neutral", false))
+	else:
+		limb.target.global_position = wrist
+	var mid := (shoulder + wrist) * 0.5
+	var away := elbow - mid
+	limb.pole.global_position = elbow + (away.normalized() if away.length() > 1e-5 else Vector3.DOWN) * 0.05
+	if m.has("curl"):
+		st.fingers(p[0], side, m["curl"])
+	if m.has("together"):
+		_fingers_together(r, side)
+	await st.settle(3)
+	if m.has("align_wrist"):
+		# Anatomically the forearm's rotation drives the hand. HandOrient's budget (shoulder
+		# turn + forearm twist + wrist range) saturates for a struck-head orientation, so the
+		# roll is done here instead: turn the forearm about its own axis until the palm faces
+		# the asked direction, and leave the wrist neutral — the hand then continues the
+		# forearm with no break, the tranchant in line with it.
+		var sk := r.skeleton
+		var el3: Vector3 = r.bone_world_transform(side + "LowerArm").origin
+		var wr3: Vector3 = r.bone_world_transform(side + "Hand").origin
+		var axis := (wr3 - el3).normalized()
+		var hi := sk.find_bone(side + "Hand")
+		var g := sk.global_transform
+		var rest_hand := g * sk.get_bone_global_rest(hi)
+		var f0 := (g * sk.get_bone_global_rest(sk.find_bone(side + "MiddleProximal")).origin - rest_hand.origin).normalized()
+		var across := g * sk.get_bone_global_rest(sk.find_bone(side + "IndexProximal")).origin - g * sk.get_bone_global_rest(sk.find_bone(side + "LittleProximal")).origin
+		var p0 := f0.cross(across).normalized()
+		var cur: Vector3 = r.bone_world_transform(side + "Hand").basis * p0
+		var tgt: Vector3 = _flat_basis(r) * _local3(m.get("palm", [-1.0, 0.0, 0.0]))
+		var ang := atan2(cur.cross(tgt).dot(axis), cur.dot(tgt))
+		LimbTurn.set_world_basis(sk, sk.find_bone(side + "LowerArm"), Basis(axis, ang) * r.bone_world_transform(side + "LowerArm").basis)
+		await st.settle(2)
+		var el4: Vector3 = r.bone_world_transform(side + "LowerArm").origin
+		var wr4: Vector3 = r.bone_world_transform(side + "Hand").origin
+		var fh: Vector3 = (r.bone_world_transform(side + "MiddleProximal").origin - wr4).normalized()
+		print("ALIGN angle=", rad_to_deg(acos(clamp((wr4 - el4).normalized().dot(fh), -1.0, 1.0))))
+	if m.has("palm") or m.has("point"):
+		print("HANDORIENT enabled=", limb.hand_orient.enabled, " target_ok=", limb.hand_orient.target == limb.target, " twist=", limb.hand_orient.last_middle_twist_deg, " turn=", limb.hand_orient.last_turn_deg)
+	if m.has("point"):
+		var elA: Vector3 = r.bone_world_transform(side + "LowerArm").origin
+		var wrA: Vector3 = r.bone_world_transform(side + "Hand").origin
+		var fhA: Vector3 = (r.bone_world_transform(side + "MiddleProximal").origin - wrA).normalized()
+		print("ALIGN angle=", rad_to_deg(acos(clamp((wrA - elA).normalized().dot(fhA), -1.0, 1.0))))
+	var sh2: Vector3 = r.bone_world_transform(side + "UpperArm").origin
+	var el2: Vector3 = r.bone_world_transform(side + "LowerArm").origin
+	var wr2: Vector3 = r.bone_world_transform(side + "Hand").origin
+	print("WRIST HEAD wrist=", wr2, " toriHead=", Vector3(0, 1.46, 0.02))
+	var b2 := _flat_basis(r).inverse()
+	var d1l := b2 * (el2 - sh2).normalized()
+	var d2l := b2 * (wr2 - el2).normalized()
+	print("ARM REAL elev=", rad_to_deg(asin(clampf(d1l.y, -1.0, 1.0))), " flex=", 180.0 - rad_to_deg(acos(clampf(d1l.dot(d2l), -1.0, 1.0))))
+	if m.has("twist"):
+		# DEBUG only: write the forearm roll after the last solve so the saved pose keeps it.
+		var skd := r.skeleton
+		var mi := skd.find_bone(side + "LowerArm")
+		var ax := (wr2 - el2).normalized()
+		LimbTurn.set_world_basis(skd, mi, Basis(ax, deg_to_rad(float(m["twist"]))) * r.bone_world_transform(side + "LowerArm").basis)
+
+
+## Numerical pose check: distance between a bone of one figure and a reference bone of another
+## plus an optional offset in the reference figure's frame, printed PASS/FAIL so a contact can
+## be tuned headless instead of by eye.
+func _run_probe(p: Dictionary) -> void:
+	var a := _part(p["from"])
+	var b := _part(p["to"])
+	var pa: Vector3 = _rig(a[0]).bone_world_transform(a[1]).origin
+	var rb := _rig(b[0])
+	var pb: Vector3 = rb.bone_world_transform(b[1]).origin + _flat_basis(rb) * _local3(p.get("offset", [0.0, 0.0, 0.0]))
+	var d := pa.distance_to(pb)
+	var lim := float(p.get("max", 0.03))
+	print("PROBE %s->%s%s dist=%.3f limit=%.3f %s" % [p["from"], p["to"], str(p.get("offset", [])), d, lim, "PASS" if d <= lim else "FAIL"])
+
+
+## Straight fingers held together: rotate each knuckle back towards the middle finger by its
+## own rest gap (the curl API only flexes, it cannot adduct).
+func _fingers_together(r: CharacterRig, side: String) -> void:
+	var sk := r.skeleton
+	var fc: FingerCurl = r.fingers
+	if not fc._palm_widths.has(side) or not fc._palm_normals.has(side):
+		return
+	var w: Vector3 = fc._palm_widths[side]
+	var n: Vector3 = fc._palm_normals[side]
+	for f in ["Index", "Middle", "Ring", "Little"]:
+		var b0 := sk.find_bone("%s%sProximal" % [side, f])
+		var b1 := sk.find_bone("%s%sIntermediate" % [side, f])
+		if b0 < 0 or b1 < 0:
+			continue
+		var gap := (sk.get_bone_global_rest(b1).origin - sk.get_bone_global_rest(b0).origin).normalized().dot(w)
+		sk.set_bone_pose_rotation(b0, Quaternion(n, gap * 0.6) * sk.get_bone_pose_rotation(b0))
+
+
+## Rest length of a bone chain segment, in metres.
+func limb_length(r: CharacterRig, side: String, from: String, to: String) -> float:
+	var sk := r.skeleton
+	var a := sk.get_bone_global_rest(sk.find_bone(side + from)).origin
+	var c := sk.get_bone_global_rest(sk.find_bone(side + to)).origin
+	return a.distance_to(c)
 
 
 ## "weapon": a bokken, jo or tanto. "hold": "uke1.Right" puts it in one hand; "kamae": "uke1"

@@ -92,7 +92,7 @@ func _build(sk: Skeleton3D, fingers: FingerCurl) -> void:
 		var fold_arm: Vector3 = upper_rest.basis.orthonormalized() * Anatomy.rest_bend_local(sk, side + "Arm")
 		var pron := _pronation_sign(sk, fingers, side)
 		_add(sk, side + "LowerArm", "hinge", "elbow", _dir(sk, side + "UpperArm"), fold_arm, out,
-			[-5.0, 155.0], [-8.0, 8.0], [-85.0, 80.0] if pron > 0.0 else [-80.0, 85.0],
+			[-5.0, 155.0], [-8.0, 8.0], [-90.0, 90.0],  # wrist-neutral roll budget widened 165->180 deg (map #31, ticket #33)
 			{"flex": ["extension", "flexion"], "abd": ["carrying angle in", "carrying angle out"],
 				"twist": ["supination", "pronation"] if pron > 0.0 else ["pronation", "supination"]})
 		# Wrist: flexion toward the palm, deviation toward the little finger (ulnar) is the

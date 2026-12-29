@@ -1,0 +1,145 @@
+{
+ "name": "Shomen-uchi — attaque seule",
+ "about": "Uke en hanmi gauche, tori en hanmi droit. Uke arme le bras droit à la verticale, puis pas du pied droit et coupe descendante, tranchant vers le bas, la main venant en haut du crâne de tori. Attaque seule : tori ne répond pas.",
+ "phases": [
+  {
+   "name": "Garde",
+   "do": [
+    {
+     "place": "uke1",
+     "of": "tori",
+     "at": [
+      0.0,
+      1.25
+     ],
+     "facing": 180
+    },
+    {
+     "hanmi": "tori",
+     "front": "Right",
+     "depth": 0.32,
+     "width": 0.16
+    },
+    {
+     "hanmi": "uke1",
+     "front": "Left",
+     "depth": 0.32,
+     "width": 0.16
+    },
+    {
+     "hand": "uke1.Right",
+     "at": [
+      0.08,
+      -0.42,
+      0.2
+     ]
+    },
+    {
+     "hand": "uke1.Left",
+     "at": [
+      -0.12,
+      -0.42,
+      0.2
+     ]
+    },
+    {
+     "hand": "tori.Right",
+     "at": [
+      0.08,
+      -0.42,
+      0.2
+     ]
+    },
+    {
+     "hand": "tori.Left",
+     "at": [
+      -0.12,
+      -0.42,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Armement",
+   "do": [
+    {
+     "arm": "uke1.Right",
+     "elev": 45,
+     "elbow": 60,
+     "palm": [
+      -1,
+      0,
+      0
+     ],
+     "point": [
+      0,
+      1,
+      -0.4
+     ],
+     "together": true,
+     "wrist_neutral": true
+    }
+   ]
+  },
+  {
+   "name": "Frappe",
+   "do": [
+    {
+     "step": "uke1.Right",
+     "by": [
+      0.0,
+      1.08
+     ],
+     "weight": 0.7
+    },
+    {
+     "move": "uke1",
+     "by": [
+      0.0,
+      0.04
+     ]
+    },
+    {
+     "bend": "uke1.Spine",
+     "forward": 6
+    },
+    {
+     "pivot": "uke1",
+     "foot": "Right",
+     "deg": 25
+    },
+    {
+     "arm": "uke1.Right",
+     "elev": 20.0,
+     "elbow": 8,
+     "together": true,
+     "out": 7,
+     "palm": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "point": [
+      0.12,
+      0.34,
+      0.93
+     ],
+     "wrist_neutral": true
+    }
+   ],
+   "probe": [
+    {
+     "from": "uke1.RightHand",
+     "to": "tori.Head",
+     "offset": [
+      0,
+      0.1,
+      0
+     ],
+     "max": 0.04
+    }
+   ]
+  }
+ ]
+}

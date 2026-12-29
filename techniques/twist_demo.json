@@ -1,0 +1,105 @@
+{
+ "name": "Twist démo — pronation/supination aux limites du catalogue",
+ "about": "Tori seul (hakama), avant-bras horizontal, roulis direct écrit après solve : +85° (supination max du catalogue), +45°, −80° (pronation max). Pour valider l'amplitude.",
+ "phases": [
+  {
+   "name": "Supination",
+   "do": [
+    {
+     "place": "uke1",
+     "of": "tori",
+     "at": [
+      0.0,
+      -1.2
+     ],
+     "facing": 0
+    },
+    {
+     "hanmi": "tori",
+     "front": "Right",
+     "depth": 0.32,
+     "width": 0.16
+    },
+    {
+     "arm": "tori.Right",
+     "elev": 55,
+     "elbow": 90,
+     "out": 20,
+     "twist": 85.0
+    },
+    {
+     "arm": "tori.Left",
+     "elev": 5,
+     "elbow": 10,
+     "out": 0
+    }
+   ]
+  },
+  {
+   "name": "Twist45",
+   "do": [
+    {
+     "place": "uke1",
+     "of": "tori",
+     "at": [
+      0.0,
+      -1.2
+     ],
+     "facing": 0
+    },
+    {
+     "hanmi": "tori",
+     "front": "Right",
+     "depth": 0.32,
+     "width": 0.16
+    },
+    {
+     "arm": "tori.Right",
+     "elev": 55,
+     "elbow": 90,
+     "out": 20,
+     "twist": 45.0
+    },
+    {
+     "arm": "tori.Left",
+     "elev": 5,
+     "elbow": 10,
+     "out": 0
+    }
+   ]
+  },
+  {
+   "name": "Pronation",
+   "do": [
+    {
+     "place": "uke1",
+     "of": "tori",
+     "at": [
+      0.0,
+      -1.2
+     ],
+     "facing": 0
+    },
+    {
+     "hanmi": "tori",
+     "front": "Right",
+     "depth": 0.32,
+     "width": 0.16
+    },
+    {
+     "arm": "tori.Right",
+     "elev": 55,
+     "elbow": 90,
+     "out": 20,
+     "twist": -80.0
+    },
+    {
+     "arm": "tori.Left",
+     "elev": 5,
+     "elbow": 10,
+     "out": 0
+    }
+   ]
+  }
+ ]
+}
