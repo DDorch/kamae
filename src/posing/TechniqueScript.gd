@@ -106,7 +106,7 @@ func run(script: Dictionary, out_dir: String) -> Dictionary:
 			continue
 		var pose_name := "%s %s" % [name, phase_name]
 		await _save_pose(poses_dir, pose_name, phase.get("allow_short", false))
-		seq.steps.append({"pose": PoseFile.slugify(pose_name),
+		seq.steps.append({"pose": PoseFile.slugify(pose_name), "name": phase_name,
 			"transition": 0.0 if seq.steps.is_empty() else float(phase.get("transition", 0.7)),
 			"hold": float(phase.get("hold", 0.3))})
 	var err := seq.save(Sequence.sequence_path(seq_dir, name))

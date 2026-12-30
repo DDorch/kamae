@@ -112,7 +112,8 @@ func _export_motion(seq: Sequence, out: String) -> void:
 	bin.close()
 	var phases := []
 	for i in seq.steps.size():
-		phases.append({"pose": seq.steps[i]["pose"], "t": seq.step_start(i)})
+		phases.append({"pose": seq.steps[i]["pose"], "name": seq.steps[i].get("name", ""),
+			"t": seq.step_start(i)})
 	var ids := []
 	for rig in rigs:
 		ids.append(rig.character_id)
