@@ -56,12 +56,12 @@ def label_from_dimensions(mouvement, noms):
 
 def slim_figure(glb: str, out_dir: str, stem: str):
     """Figure partagée : glb → gltf JSON + images allégées (slim_glb.py), une seule fois."""
-    json_out = os.path.join(out_dir, stem + ".gltf.json")
+    json_out = os.path.abspath(os.path.join(out_dir, stem + ".gltf.json"))
     if os.path.exists(json_out):
         return
     subprocess.run(
-        [sys.executable, os.path.join(ROOT, "tools", "slim_glb.py"), "--gltf", glb, json_out,
-         os.path.join(out_dir, stem)],
+        [sys.executable, os.path.join(ROOT, "tools", "slim_glb.py"), "--gltf", os.path.abspath(glb), json_out,
+         os.path.abspath(os.path.join(out_dir, stem))],
         check=True, cwd=ROOT)
 
 
@@ -90,55 +90,59 @@ def main():
 
     construite = 0
     for fichier in fichiers:
-        chemin = os.path.join(args.techniques, fichier)
-        with open(chemin) as fh:
-            name = json.load(fh).get("name", fichier[:-5])
-        slug_u = slug_underscore(name)
-        env = dict(os.environ, GODOT=args.godot)
-        if args.skip_build:
-            env["SKIP_BUILD"] = "1"
-        build = subprocess.run(["bash", "tools/technique.sh", os.path.relpath(chemin, ROOT), "--no-video"],
-                               env=env, cwd=ROOT, capture_output=True, text=True)
-        if build.returncode != 0 or "build failed" in build.stderr:
-            print(f"!! build raté pour {fichier} : {build.stderr.strip().splitlines()[-1] if build.stderr else build.returncode}",
-                  file=sys.stderr)
-            continue
-        viewer = os.path.join(ROOT, "techniques", "build", slug_u, "viewer")
-        meta_src = os.path.join(viewer, slug_u + ".motion.json")
-        bin_src = os.path.join(viewer, slug_u + ".motion.bin")
-        if not (os.path.exists(meta_src) and os.path.exists(bin_src)):
-            print(f"!! export viewer absent pour {fichier}", file=sys.stderr)
-            continue
-        with open(meta_src) as fh:
-            meta = json.load(fh)
-        with open(bin_src, "rb") as fh:
-            meta["data"] = base64.b64encode(fh.read()).decode()
+      try:
+          chemin = os.path.join(args.techniques, fichier)
+          with open(chemin) as fh:
+              name = json.load(fh).get("name", fichier[:-5])
+          slug_u = slug_underscore(name)
+          env = dict(os.environ, GODOT=args.godot)
+          if args.skip_build:
+              env["SKIP_BUILD"] = "1"
+          build = subprocess.run(["bash", "tools/technique.sh", os.path.relpath(chemin, ROOT), "--no-video"],
+                                 env=env, cwd=ROOT, capture_output=True, text=True)
+          if build.returncode != 0 or "build failed" in build.stderr:
+              print(f"!! build raté pour {fichier} : {build.stderr.strip().splitlines()[-1] if build.stderr else build.returncode}",
+                    file=sys.stderr)
+              continue
+          viewer = os.path.join(ROOT, "techniques", "build", slug_u, "viewer")
+          meta_src = os.path.join(viewer, slug_u + ".motion.json")
+          bin_src = os.path.join(viewer, slug_u + ".motion.bin")
+          if not (os.path.exists(meta_src) and os.path.exists(bin_src)):
+              print(f"!! export viewer absent pour {fichier}", file=sys.stderr)
+              continue
+          with open(meta_src) as fh:
+              meta = json.load(fh)
+          with open(bin_src, "rb") as fh:
+              meta["data"] = base64.b64encode(fh.read()).decode()
 
-        # slug et libellé : le référentiel fait autorité (tirets), dimensions pour le libellé.
-        mouvement = ref_par_slug.get(fichier[:-5]) or ref_par_slug.get(slug_u)
-        slug = mouvement["slug"] if mouvement else slug_u
-        if mouvement:
-            meta["title"] = label_from_dimensions(mouvement, noms)
+          # slug et libellé : le référentiel fait autorité (tirets), dimensions pour le libellé.
+          mouvement = ref_par_slug.get(fichier[:-5]) or ref_par_slug.get(slug_u)
+          slug = mouvement["slug"] if mouvement else slug_u
+          if mouvement:
+              meta["title"] = label_from_dimensions(mouvement, noms)
 
-        with open(os.path.join(args.out, slug + ".motion.json"), "w") as fh:
-            json.dump(meta, fh, ensure_ascii=False)
-        construite += 1
+          with open(os.path.join(args.out, slug + ".motion.json"), "w") as fh:
+              json.dump(meta, fh, ensure_ascii=False)
+          construite += 1
 
-        # figures partagées : une fois, depuis le premier export qui les fournit.
-        for stem in ("tori", "uke1"):
-            glb = os.path.join(viewer, stem + ".glb")
-            if os.path.exists(glb):
-                slim_figure(glb, args.out, stem)
+          # figures partagées : une fois, depuis le premier export qui les fournit.
+          for stem in ("tori", "uke1"):
+              glb = os.path.join(viewer, stem + ".glb")
+              if os.path.exists(glb):
+                  slim_figure(glb, args.out, stem)
 
-        # sous-ensemble approuvé : le brouillon non approuvé n'écrit pas --site-out.
-        if args.site_out and mouvement and mouvement.get("mediaApprouvee"):
-            os.makedirs(args.site_out, exist_ok=True)
-            with open(os.path.join(args.site_out, slug + ".motion.json"), "w") as fh:
-                json.dump(meta, fh, ensure_ascii=False)
-            for stem in ("tori", "uke1"):
-                glb = os.path.join(viewer, stem + ".glb")
-                if os.path.exists(glb):
-                    slim_figure(glb, args.site_out, stem)
+          # sous-ensemble approuvé : le brouillon non approuvé n'écrit pas --site-out.
+          if args.site_out and mouvement and mouvement.get("mediaApprouvee"):
+              os.makedirs(args.site_out, exist_ok=True)
+              with open(os.path.join(args.site_out, slug + ".motion.json"), "w") as fh:
+                  json.dump(meta, fh, ensure_ascii=False)
+              for stem in ("tori", "uke1"):
+                  glb = os.path.join(viewer, stem + ".glb")
+                  if os.path.exists(glb):
+                      slim_figure(glb, args.site_out, stem)
+
+      except Exception as exc:
+        print(f"!! {fichier} : {type(exc).__name__}: {exc}", file=sys.stderr)
 
     approuves = sum(1 for m in ref_par_slug.values() if m.get("mediaApprouvee")) if ref_par_slug else 0
     print(f"export_site_media : {construite} techniques assemblées dans {args.out}")
