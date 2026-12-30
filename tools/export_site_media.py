@@ -74,6 +74,7 @@ def main():
     ap.add_argument("--godot", default=os.environ.get("GODOT", "godot"))
     ap.add_argument("--skip-build", action="store_true", help="réutilise le dernier build (technique.sh SKIP_BUILD=1)")
     ap.add_argument("--only", help="liste de slugs (tirets ou underscores) à construire, sinon tout")
+    ap.add_argument("--resume", action="store_true", help="saute les techniques déjà assemblées dans --out")
     args = ap.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
@@ -92,6 +93,12 @@ def main():
     for fichier in fichiers:
       try:
           chemin = os.path.join(args.techniques, fichier)
+          if args.resume:
+              _name = json.load(open(chemin)).get("name", fichier[:-5])
+              _m = ref_par_slug.get(fichier[:-5]) or ref_par_slug.get(slug_underscore(_name))
+              _slug = _m["slug"] if _m else slug_underscore(_name)
+              if os.path.exists(os.path.join(args.out, _slug + ".motion.json")):
+                  continue
           with open(chemin) as fh:
               name = json.load(fh).get("name", fichier[:-5])
           slug_u = slug_underscore(name)
