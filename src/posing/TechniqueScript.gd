@@ -393,6 +393,7 @@ func _hand(m: Dictionary) -> void:
 		limb.target.global_transform = Transform3D(_hand_basis(r, p[1], m), goal)
 		limb.set_orient_to_target(true)
 		limb.hand_orient.neutral = bool(m.get("wrist_neutral", false))
+		limb.hand_orient.NEUTRAL_WEIGHT = float(m.get("neutral_weight", 1.0))
 	else:
 		limb.target.global_position = goal
 	limb.reset_pole()
@@ -508,6 +509,7 @@ func _arm(m: Dictionary) -> void:
 		limb.target.global_transform = Transform3D(_hand_basis(r, side, m), wrist)
 		limb.set_orient_to_target(true)
 		limb.hand_orient.neutral = bool(m.get("wrist_neutral", false))
+		limb.hand_orient.NEUTRAL_WEIGHT = float(m.get("neutral_weight", 1.0))
 	else:
 		limb.target.global_position = wrist
 	var mid := (shoulder + wrist) * 0.5
@@ -542,22 +544,16 @@ func _arm(m: Dictionary) -> void:
 		var el4: Vector3 = r.bone_world_transform(side + "LowerArm").origin
 		var wr4: Vector3 = r.bone_world_transform(side + "Hand").origin
 		var fh: Vector3 = (r.bone_world_transform(side + "MiddleProximal").origin - wr4).normalized()
-		print("ALIGN angle=", rad_to_deg(acos(clamp((wr4 - el4).normalized().dot(fh), -1.0, 1.0))))
-	if m.has("palm") or m.has("point"):
-		print("HANDORIENT enabled=", limb.hand_orient.enabled, " target_ok=", limb.hand_orient.target == limb.target, " twist=", limb.hand_orient.last_middle_twist_deg, " turn=", limb.hand_orient.last_turn_deg)
 	if m.has("point"):
 		var elA: Vector3 = r.bone_world_transform(side + "LowerArm").origin
 		var wrA: Vector3 = r.bone_world_transform(side + "Hand").origin
 		var fhA: Vector3 = (r.bone_world_transform(side + "MiddleProximal").origin - wrA).normalized()
-		print("ALIGN angle=", rad_to_deg(acos(clamp((wrA - elA).normalized().dot(fhA), -1.0, 1.0))))
 	var sh2: Vector3 = r.bone_world_transform(side + "UpperArm").origin
 	var el2: Vector3 = r.bone_world_transform(side + "LowerArm").origin
 	var wr2: Vector3 = r.bone_world_transform(side + "Hand").origin
-	print("WRIST HEAD wrist=", wr2, " toriHead=", Vector3(0, 1.46, 0.02))
 	var b2 := _flat_basis(r).inverse()
 	var d1l := b2 * (el2 - sh2).normalized()
 	var d2l := b2 * (wr2 - el2).normalized()
-	print("ARM REAL elev=", rad_to_deg(asin(clampf(d1l.y, -1.0, 1.0))), " flex=", 180.0 - rad_to_deg(acos(clampf(d1l.dot(d2l), -1.0, 1.0))))
 	if m.has("twist"):
 		# DEBUG only: write the forearm roll after the last solve so the saved pose keeps it.
 		var skd := r.skeleton

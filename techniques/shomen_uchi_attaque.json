@@ -111,21 +111,17 @@
     },
     {
      "arm": "uke1.Right",
-     "elev": 20.0,
-     "elbow": 8,
+     "elev": 24.0,
+     "elbow": 0,
      "together": true,
-     "out": 7,
-     "palm": [
-      -1.0,
-      0.0,
-      0.0
-     ],
+     "out": 1.0,
      "point": [
-      0.12,
-      0.34,
-      0.93
+      0.0146,
+      0.4134,
+      0.9104
      ],
-     "wrist_neutral": true
+     "wrist_neutral": true,
+     "neutral_weight": 4.0
     }
    ],
    "probe": [
@@ -137,7 +133,7 @@
       0.1,
       0
      ],
-     "max": 0.04
+     "max": 0.06
     }
    ]
   }
