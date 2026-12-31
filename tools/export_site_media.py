@@ -77,6 +77,14 @@ def main():
     ap.add_argument("--resume", action="store_true", help="saute les techniques déjà assemblées dans --out")
     args = ap.parse_args()
 
+    # Pré-vol : une erreur de syntaxe GDScript coûte 124 builds ratés silencieux ; on la voit ici en 5 s.
+    for script in ("res://src/posing/TechniqueScript.gd", "res://src/rig/HandOrient.gd"):
+        pre = subprocess.run([args.godot, "--headless", "--check-only", "-s", script],
+                             cwd=ROOT, capture_output=True, text=True)
+        if pre.returncode != 0:
+            print(f"!! pré-vol échoué : {script}\n{pre.stdout.strip()[-400:]}", file=sys.stderr)
+            sys.exit(2)
+
     os.makedirs(args.out, exist_ok=True)
     ref_par_slug, noms = referentiel_index(args.referentiel) if args.referentiel else ({}, {})
 
@@ -90,6 +98,8 @@ def main():
         fichiers = [f for f in fichiers if stem_match(f)]
 
     construite = 0
+
+    echecs = 0
     for fichier in fichiers:
       try:
           chemin = os.path.join(args.techniques, fichier)
@@ -108,6 +118,7 @@ def main():
           build = subprocess.run(["bash", "tools/technique.sh", os.path.relpath(chemin, ROOT), "--no-video"],
                                  env=env, cwd=ROOT, capture_output=True, text=True)
           if build.returncode != 0 or "build failed" in build.stderr:
+              echecs += 1
               print(f"!! build raté pour {fichier} : {build.stderr.strip().splitlines()[-1] if build.stderr else build.returncode}",
                     file=sys.stderr)
               continue
@@ -115,6 +126,7 @@ def main():
           meta_src = os.path.join(viewer, slug_u + ".motion.json")
           bin_src = os.path.join(viewer, slug_u + ".motion.bin")
           if not (os.path.exists(meta_src) and os.path.exists(bin_src)):
+              echecs += 1
               print(f"!! export viewer absent pour {fichier}", file=sys.stderr)
               continue
           with open(meta_src) as fh:
@@ -149,10 +161,13 @@ def main():
                       slim_figure(glb, args.site_out, stem)
 
       except Exception as exc:
+        echecs += 1
         print(f"!! {fichier} : {type(exc).__name__}: {exc}", file=sys.stderr)
 
     approuves = sum(1 for m in ref_par_slug.values() if m.get("mediaApprouvee")) if ref_par_slug else 0
-    print(f"export_site_media : {construite} techniques assemblées dans {args.out}")
+    print(f"export_site_media : {construite} techniques assemblées dans {args.out}, {echecs} échecs")
+    if echecs:
+        sys.exit(1)
     if args.site_out:
         written = sum(1 for f in os.listdir(args.site_out) if f.endswith(".motion.json")) if os.path.isdir(args.site_out) else 0
         print(f"  sous-ensemble approuvé : {approuves} mouvements approuvés par le référentiel, "

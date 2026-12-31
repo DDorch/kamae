@@ -29,6 +29,9 @@ extends SkeletonModifier3D
 ## which is what this modifier did before the joints had ranges.
 ## Wrist-neutrality weight (deg^-1) charged on flex+abd from zero; 0 disables the term.
 @export var NEUTRAL_WEIGHT := 1.0
+## A neutral wrist is an assertion, not a preference: the term dominates, so the turn and the
+## forearm roll pay before the wrist bends; whatever the ranges still refuse is reported.
+const NEUTRAL_PRIORITY := 100.0
 ## Per-limb switch: a strike asks for the wrist in line with the forearm; grips do not.
 @export var neutral := false
 @export var twist_share: float = 0.7
@@ -141,7 +144,7 @@ func _through_the_limb(sk: Skeleton3D, wanted: Basis, joints: Joints) -> void:
 			# from neutral is charged the way range excess is — otherwise a 12-deg wrist bend
 			# inside its range is free and the hand never aligns.
 			if neutral and NEUTRAL_WEIGHT > 0.0:
-				cost += NEUTRAL_WEIGHT * (absf(rad_to_deg(wrist.get("flex", 0.0))) + absf(rad_to_deg(wrist.get("abd", 0.0))))
+				cost += NEUTRAL_WEIGHT * NEUTRAL_PRIORITY * (absf(rad_to_deg(wrist.get("flex", 0.0))) + absf(rad_to_deg(wrist.get("abd", 0.0))))
 		else:
 			var e := Joints.excess(end_spec, wrist)
 			cost = e["abd"] + e["twist"] + LEG_TURN_COST_PER_DEG * absf(phi_deg)
@@ -160,3 +163,4 @@ func _through_the_limb(sk: Skeleton3D, wanted: Basis, joints: Joints) -> void:
 		last_middle_twist_deg = rad_to_deg(roll)
 		var axis := (sk.get_bone_global_pose(_bone).origin - sk.get_bone_global_pose(_middle).origin).normalized()
 		LimbTurn.set_world_basis(sk, _middle, Basis(axis, roll) * sk.get_bone_global_pose(_middle).basis.orthonormalized())
+

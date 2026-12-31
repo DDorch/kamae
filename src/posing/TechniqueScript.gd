@@ -98,10 +98,23 @@ func run(script: Dictionary, out_dir: String) -> Dictionary:
 		# A figure is in a fall in a phase that says so (an "ukemi" move), and in no other.
 		for r in scene.characters:
 			r.fall = {}
+		_phase_metrics = {}
 		for move in phase.get("do", []):
 			await do_move(move)
-		for probe in phase.get("probe", []):
+		var probes: Array = phase.get("probe", [])
+		for e in phase.get("expect", []):
+			if str(e.get("kind", "")) == "contact":
+				probes.append(e)
+		for probe in probes:
 			_run_probe(probe)
+		for e in phase.get("expect", []):
+			var kind := str(e.get("kind", ""))
+			var maxv := float(e.get("max", 0.0))
+			var val := float(_phase_metrics.get(kind, -1.0))
+			var ok := val >= 0.0 and val <= maxv
+			print("EXPECT %s value=%.3f max=%.3f %s" % [kind, val, maxv, "PASS" if ok else "FAIL"])
+			if not ok:
+				report["errors"].append("expect %s: value %.3f (max %.3f)" % [kind, val, maxv])
 		if not phase.get("save", true):
 			continue
 		var pose_name := "%s %s" % [name, phase_name]
@@ -548,6 +561,9 @@ func _arm(m: Dictionary) -> void:
 		var elA: Vector3 = r.bone_world_transform(side + "LowerArm").origin
 		var wrA: Vector3 = r.bone_world_transform(side + "Hand").origin
 		var fhA: Vector3 = (r.bone_world_transform(side + "MiddleProximal").origin - wrA).normalized()
+		var alA := rad_to_deg(acos(clamp((wrA - elA).normalized().dot(fhA), -1.0, 1.0)))
+		_phase_metrics["align_wrist"] = alA
+		print("METRIC align_wrist=%.3f neutral_excess=%.3f" % [alA, alA if limb.hand_orient.neutral else 0.0])
 	var sh2: Vector3 = r.bone_world_transform(side + "UpperArm").origin
 	var el2: Vector3 = r.bone_world_transform(side + "LowerArm").origin
 	var wr2: Vector3 = r.bone_world_transform(side + "Hand").origin
@@ -565,6 +581,7 @@ func _arm(m: Dictionary) -> void:
 ## Numerical pose check: distance between a bone of one figure and a reference bone of another
 ## plus an optional offset in the reference figure's frame, printed PASS/FAIL so a contact can
 ## be tuned headless instead of by eye.
+var _phase_metrics := {}
 func _run_probe(p: Dictionary) -> void:
 	var a := _part(p["from"])
 	var b := _part(p["to"])
@@ -573,7 +590,8 @@ func _run_probe(p: Dictionary) -> void:
 	var pb: Vector3 = rb.bone_world_transform(b[1]).origin + _flat_basis(rb) * _local3(p.get("offset", [0.0, 0.0, 0.0]))
 	var d := pa.distance_to(pb)
 	var lim := float(p.get("max", 0.03))
-	print("PROBE %s->%s%s dist=%.3f limit=%.3f %s" % [p["from"], p["to"], str(p.get("offset", [])), d, lim, "PASS" if d <= lim else "FAIL"])
+	_phase_metrics["contact"] = d
+	print("METRIC contact=%s->%s dist=%.3f limit=%.3f %s" % [p["from"], p["to"], d, lim, "PASS" if d <= lim else "FAIL"])
 
 
 ## Straight fingers held together: rotate each knuckle back towards the middle finger by its
