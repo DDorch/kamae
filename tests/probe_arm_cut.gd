@@ -80,6 +80,17 @@ func _initialize() -> void:
 			"ulnar": -s, "palmv": palm, "fingerv": f,
 			"pose": seq.steps[idx]["pose"]})
 		last_gapfig = bb2.inverse() * gap
+		# Descent diagnostics: the tranchant must sweep forward->down by a clean turn about
+		# the lateral axis. Roll about the forearm axis or a wrist break would show here.
+		var hand_bt: Transform3D = uke.bone_world_transform("RightHand")
+		var fore_axis: Vector3 = (wr - el).normalized()
+		var fing_axis: Vector3 = (hand_bt.basis * Vector3(0.0, 1.0, 0.0)).normalized()
+		var wrist_flex := rad_to_deg(fore_axis.angle_to(fing_axis))
+		var ulnar_now: Vector3 = (-s).normalized()
+		var roll_about := rad_to_deg(ulnar_now.angle_to((bb2 * Vector3(0.0, 0.0, 1.0)).normalized()))
+		if i % 4 == 0:
+			print("DESCFR t=%.2f ulnarfig=(%.2f,%.2f,%.2f) wrist_flex=%.1f roll_off_lateral=%.1f" %
+				[t, (bb2.inverse() * ulnar_now).x, (bb2.inverse() * ulnar_now).y, (bb2.inverse() * ulnar_now).z, wrist_flex, roll_about])
 		var r = rows.back()
 		var ffig: Vector3 = bb2.inverse() * (wr - el).normalized()
 		if absf(ffig.y) > 0.9 and (i % 6 == 0):

@@ -560,7 +560,10 @@ func _arm(m: Dictionary) -> void:
 	else:
 		limb.set_orient_to_target(false)
 		limb.target.global_position = wrist
-		limb.twist.enabled = limb.mode == Limb.Mode.IK
+		# A limb the carry owns keeps its authored hand-forearm relation for the whole
+		# strike; TwistFollow re-expressing the forearm here would roll the hand about
+		# the forearm axis and drag the tranchant off the cut plane.
+		limb.twist.enabled = limb.mode == Limb.Mode.IK and not limb.target.has_meta("carry_local")
 	var mid := (shoulder + wrist) * 0.5
 	var away := elbow - mid
 	# A straight arm makes the radial pole degenerate: "away" runs along the chord, so the IK
@@ -575,6 +578,14 @@ func _arm(m: Dictionary) -> void:
 		pole_dir = pole_dir.normalized()
 	else:
 		pole_dir = pole_dir.normalized()
+	# A carry-owned limb bows its elbow in the cut plane: a lateral pole component, the
+	# hanmi's bow, becomes during extension a twist of the hand about the forearm axis
+	# (the tranchant leaving the plane, the hand "désaxée"). Project it out.
+	if limb.target.has_meta("carry_local"):
+		var lat := (b * Vector3(1.0, 0.0, 0.0)).normalized()
+		var pp := pole_dir - lat * pole_dir.dot(lat)
+		if pp.length() > 1e-4:
+			pole_dir = pp.normalized()
 	limb.pole.global_position = elbow + pole_dir * 0.05
 	if m.has("curl"):
 		st.fingers(p[0], side, m["curl"])
