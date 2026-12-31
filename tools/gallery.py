@@ -68,8 +68,8 @@ def collect():
         build = os.path.join(BUILD, s)
         video = os.path.join(build, s + ".mp4")
         seq_path = os.path.join(build, "sequences", s + ".json")
-        if not (os.path.exists(video) and os.path.exists(seq_path)):
-            print("skipped (not built with video):", name, file=sys.stderr)
+        if not os.path.exists(seq_path):
+            print("skipped (not built):", name, file=sys.stderr)
             continue
         seq = json.load(open(seq_path))
         saved = [p for p in script["phases"] if p.get("save", True)]
@@ -80,6 +80,7 @@ def collect():
         key = next((p for p in saved if p["name"].lower() in ("kake", "osae")), saved[len(saved) // 2])
         items.append({
             "slug": s, "script": script, "file": name, "build": build, "video": video,
+            "has_video": os.path.exists(video),
             "phases": [(p["name"], starts[i] if i < len(starts) else 0.0) for i, p in enumerate(saved)],
             "duration": starts[-1] + float(seq["steps"][-1].get("hold", 0.0)),
             "poster": os.path.join(stills, f"{s}_{slug(key['name'])}_{view}.png"),
@@ -96,14 +97,21 @@ def collect():
 def build_media(items):
     media = os.path.join(OUT, "media")
     os.makedirs(media, exist_ok=True)
+    no_video = os.environ.get("GALLERY_NO_VIDEO") == "1"
     for it in items:
         s = it["slug"]
-        shutil.copyfile(it["video"], os.path.join(media, s + ".mp4"))
-        ffmpeg("-i", it["poster"], "-vf", "scale=960:-2", "-q:v", "4", os.path.join(media, s + "_poster.jpg"))
-        ffmpeg("-i", it["sheet"], "-vf", "scale=900:-2", "-q:v", "5", os.path.join(media, s + "_sheet.jpg"))
-        it["has_compare"] = os.path.exists(it["compare"])
-        if it["has_compare"]:
-            ffmpeg("-i", it["compare"], "-vf", "scale=900:-2", "-q:v", "5", os.path.join(media, s + "_compare.jpg"))
+        it["has_film"], it["has_sheet"], it["has_compare"] = False, False, False
+        if it["has_video"] and not no_video:
+            shutil.copyfile(it["video"], os.path.join(media, s + ".mp4"))
+            it["has_film"] = True
+            if os.path.exists(it["poster"]):
+                ffmpeg("-i", it["poster"], "-vf", "scale=960:-2", "-q:v", "4", os.path.join(media, s + "_poster.jpg"))
+            if os.path.exists(it["sheet"]):
+                ffmpeg("-i", it["sheet"], "-vf", "scale=900:-2", "-q:v", "5", os.path.join(media, s + "_sheet.jpg"))
+                it["has_sheet"] = True
+            it["has_compare"] = os.path.exists(it["compare"])
+            if it["has_compare"]:
+                ffmpeg("-i", it["compare"], "-vf", "scale=900:-2", "-q:v", "5", os.path.join(media, s + "_compare.jpg"))
         build_viewer_media(it, media)
 
 
@@ -167,8 +175,8 @@ def page(items):
         cards.append(f'''
 <article class="tech" id="{s}">
   <div class="media" data-slug="{s}"{(" data-figures='" + e(json.dumps(it["figures"])) + "'") if it.get("figures") else ""}>
-    <video id="v-{s}" src="media/{s}.mp4" poster="media/{s}_poster.jpg" controls muted playsinline preload="metadata"></video>
-    {'<div class="modes" role="group" aria-label="How to watch"><button type="button" class="mode on" data-mode="film">Film</button><button type="button" class="mode" data-mode="3d">3D — turn, zoom, slow</button></div>' if it.get("figures") else ""}
+    {f'<video id="v-{s}" src="media/{s}.mp4" poster="media/{s}_poster.jpg" controls muted playsinline preload="metadata"></video>' if it["has_film"] else ""}
+    {f'<div class="modes" role="group" aria-label="How to watch"><button type="button" class="mode on" data-mode="film">Film</button><button type="button" class="mode" data-mode="3d">3D — turn, zoom, slow</button></div>' if it.get("figures") and it["has_film"] else ""}
   </div>
   <div class="text">
     <p class="attack">{e(attack)}{(" · " + e(english)) if english else ""}</p>
@@ -179,7 +187,7 @@ def page(items):
     <p class="meta"><code>techniques/{e(it["file"])}</code> · {it["duration"]:.1f} s · {len(it["phases"])} phases{(" · " + e(source)) if source and not source.startswith("written from") else ""}</p>
     <details>
       <summary>Every phase, front and {"chosen view" if "view" in sc else "side"}</summary>
-      <figure class="sheet"><img src="media/{s}_sheet.jpg" loading="lazy" alt="Contact sheet of every phase of {e(sc["name"])}"></figure>
+      {f'<figure class="sheet"><img src="media/{s}_sheet.jpg" loading="lazy" alt="Contact sheet of every phase of {e(sc["name"])}"></figure>' if it["has_sheet"] else ""}
       {extra}
     </details>
   </div>

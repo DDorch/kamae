@@ -129,8 +129,7 @@ async function open(media) {
   if (current && current.media !== media) close();
   const slug = media.dataset.slug;
   const video = media.querySelector('video');
-  video.pause();
-  video.style.display = 'none';
+  if (video) { video.pause(); video.style.display = 'none'; }
   media.dataset.mode = '3d';
   media.querySelectorAll('.mode').forEach(b => b.classList.toggle('on', b.dataset.mode === '3d'));
   media.insertBefore(ui.stage, media.querySelector('.modes'));
@@ -167,7 +166,8 @@ function close() {
   if (!current) return;
   const media = current.media;
   media.dataset.mode = 'film';
-  media.querySelector('video').style.display = '';
+  const vf = media.querySelector('video');
+  if (vf) vf.style.display = '';
   media.querySelectorAll('.mode').forEach(b => b.classList.toggle('on', b.dataset.mode === 'film'));
   ui.stage.remove();
   ui.bar.remove();
@@ -333,6 +333,7 @@ function orbit(yawDeg, pitchDeg, dist) {
 window.kamaeViewer = { open, close, seek: t => { state.playing = false; setTime(t); }, orbit, frameView };
 
 for (const media of document.querySelectorAll('.media[data-figures]')) {
+  if (!media.querySelector('video')) open(media).catch(err => console.error(err));
   for (const b of media.querySelectorAll('.mode')) {
     b.addEventListener('click', () => {
       if (b.dataset.mode === '3d') open(media).catch(err => {
