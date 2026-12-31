@@ -101,15 +101,9 @@
     },
     {
      "arm": "uke1.Right",
-     "elev": 24.0,
+     "elev": 30,
      "elbow": 0,
-     "together": true,
-     "out": 1.0,
-     "palm": [
-      -1,
-      0,
-      0
-     ]
+     "together": true
     }
    ],
    "expect": [
