@@ -108,13 +108,8 @@
    "expect": [
     {
      "kind": "contact",
-     "from": "uke1.RightHand",
-     "to": "tori.Head",
-     "offset": [
-      0,
-      0.1,
-      0
-     ],
+     "from": "uke1.RightHand.tranchant_center",
+     "to": "tori.Head.forehead_top",
      "max": 0.06
     },
     {

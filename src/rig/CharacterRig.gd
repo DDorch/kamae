@@ -488,7 +488,20 @@ func _measure_palm_boxes() -> void:
 			"y_min": pct.call(along, 0.05), "y_max": pct.call(along, 0.95),
 			"back": pct.call(depth, 0.05), "front": pct.call(depth, 0.90),
 			"half_width": maxf(absf(pct.call(across, 0.05)), absf(pct.call(across, 0.95))),
+			# Signed edges: the ulnar side is the negative one (palm_width runs little finger to
+			# index), so a landmark on the ulnar edge reads across_min, not half_width.
+			"across_min": pct.call(across, 0.05), "across_max": pct.call(across, 0.95),
 		}
+
+
+## The forearm's continuation direction in the rig's rest frame: elbow to wrist under the rest
+## pose, the zero that ADR 0001 makes the hand's continuation. A probe that wants to know whether
+## a finger still points along the arm asks here instead of hard-coding the number.
+func continuation_axis(side: String) -> Vector3:
+	var a := skeleton.find_bone(side + "LowerArm")
+	var b := skeleton.find_bone(side + "Hand")
+	assert(a >= 0 and b >= 0, "continuation_axis: unknown side %s" % side)
+	return (skeleton.get_bone_global_rest(b).origin - skeleton.get_bone_global_rest(a).origin).normalized()
 
 
 func bone_names() -> PackedStringArray:

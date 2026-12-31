@@ -46,7 +46,7 @@ func _initialize() -> void:
 	if uke == null or tori == null:
 		print("probe: cast missing"); quit(2); return
 	var rows := []
-	var last_hv := Vector3.ZERO
+	var last_gapfig := Vector3.ZERO
 	var n := int(round(seq.duration() * FPS))
 	for i in n + 1:
 		var t := float(i) / FPS
@@ -63,7 +63,9 @@ func _initialize() -> void:
 		var mid: Vector3 = uke.bone_world_transform("RightMiddleProximal").origin
 		var ip: Vector3 = uke.bone_world_transform("RightIndexProximal").origin
 		var lp: Vector3 = uke.bone_world_transform("RightLittleProximal").origin
-		var head: Vector3 = tori.bone_world_transform("Head").origin
+		var gt: Dictionary = Landmarks.tranchant_center(uke, "Right")
+		var ft: Dictionary = Landmarks.forehead_top(tori)
+		var gap: Vector3 = ft["pos"] - gt["pos"]
 		var n1: Vector3 = (el - sh).normalized()
 		var n2: Vector3 = (wr - el).normalized()
 		var plane_y: float = absf(n1.cross(n2).normalized().y)
@@ -71,13 +73,13 @@ func _initialize() -> void:
 		var f: Vector3 = (mid - wr).normalized()
 		var s: Vector3 = (ip - lp).normalized()
 		var palm: Vector3 = f.cross(s).normalized()
+		var bb2: Basis = uke.global_transform.basis.orthonormalized()
 		rows.append({"t": t, "plane_y": plane_y, "elbow_down": elbow_down,
-			"palm_y": palm.y, "ulnar_y": -s.y, "head_dist": (wr - head).length(),
+			"palm_y": palm.y, "ulnar_y": -s.y, "gap": gap.length(),
 			"ulnar": -s, "palmv": palm, "fingerv": f,
 			"pose": seq.steps[idx]["pose"]})
-		last_hv = uke.global_transform.basis.inverse() * (head - wr)
+		last_gapfig = bb2.inverse() * gap
 		var r = rows.back()
-		var bb2: Basis = uke.global_transform.basis.orthonormalized()
 		var ffig: Vector3 = bb2.inverse() * (wr - el).normalized()
 		var rest_h: Transform3D = sk.get_bone_global_rest(sk.find_bone("RightHand"))
 		var rest_f: Transform3D = sk.get_bone_global_rest(sk.find_bone("RightLowerArm"))
@@ -85,16 +87,16 @@ func _initialize() -> void:
 		var cont: Basis = rig_forearm_world.basis * hand_rest_rel
 		var rel: Basis = cont.inverse() * rig_hand_world.basis.orthonormalized()
 		var rolldev: float = rad_to_deg(2.0 * acos(clamp(absf(rel.get_rotation_quaternion().w), 0.0, 1.0)))
-		print("METRIC t=%.2f pose=%s plane_y=%.3f elbow_down=%+.3f palm_y=%+.3f ulnar_y=%+.3f head_dist=%.3f ffig=(%.2f,%.2f,%.2f) palm=(%.2f,%.2f,%.2f) fing=(%.2f,%.2f,%.2f) rolldev=%.1f" %
-			[r["t"], r["pose"], r["plane_y"], r["elbow_down"], r["palm_y"], r["ulnar_y"], r["head_dist"], ffig.x, ffig.y, ffig.z, r["palmv"].x, r["palmv"].y, r["palmv"].z, r["fingerv"].x, r["fingerv"].y, r["fingerv"].z, rolldev])
+		print("METRIC t=%.2f pose=%s plane_y=%.3f elbow_down=%+.3f palm_y=%+.3f ulnar_y=%+.3f gap=%.3f ffig=(%.2f,%.2f,%.2f) palm=(%.2f,%.2f,%.2f) fing=(%.2f,%.2f,%.2f) rolldev=%.1f" %
+			[r["t"], r["pose"], r["plane_y"], r["elbow_down"], r["palm_y"], r["ulnar_y"], r["gap"], ffig.x, ffig.y, ffig.z, r["palmv"].x, r["palmv"].y, r["palmv"].z, r["fingerv"].x, r["fingerv"].y, r["fingerv"].z, rolldev])
 	var end_i := 0
 	for i in rows.size():
-		if rows[i]["head_dist"] < rows[end_i]["head_dist"]:
+		if rows[i]["gap"] < rows[end_i]["gap"]:
 			end_i = i
 	var end: Dictionary = rows[end_i]
 	var desc_from := 0
 	for i in rows.size():
-		if rows[i]["head_dist"] > 0.35:
+		if rows[i]["gap"] > 0.35:
 			desc_from = i
 	var desc_bad := 0
 	var desc_n := 0
@@ -117,13 +119,14 @@ func _initialize() -> void:
 	var wr2: Vector3 = uke.bone_world_transform("RightHand").origin
 	var elbow_ang := rad_to_deg((sh2 - el2).angle_to(wr2 - el2))
 	var bb: Basis = uke.global_transform.basis.orthonormalized()
-	var axis_want: Vector3 = (bb.inverse() * Vector3(0.0146, 0.4134, 0.9104)).normalized()
+	var axis_want: Vector3 = (bb * uke.continuation_axis("Right")).normalized()
 	var axis_miss := rad_to_deg(fv.angle_to(axis_want))
 	var reach := (el2 - sh2).length() + (wr2 - el2).length()
-	print("ENDARM elbow_interior=%.1f deg (180 = straight) | finger-vs-point-axis=%.1f deg | sh-wrist %.3f of reach %.3f" % [elbow_ang, axis_miss, (wr2 - sh2).length(), reach])
+	print("ENDARM elbow_interior=%.1f deg (180 = straight) | finger-vs-continuation-axis=%.1f deg | sh-wrist %.3f of reach %.3f" % [elbow_ang, axis_miss, (wr2 - sh2).length(), reach])
 	print("ENDVECT ulnar=(%.3f,%.3f,%.3f) palm=(%.3f,%.3f,%.3f) finger=(%.3f,%.3f,%.3f)" %
 		[uv.x, uv.y, uv.z, pv.x, pv.y, pv.z, fv.x, fv.y, fv.z])
-	print("ENDVECT head-wrist fig = %.3f,%.3f,%.3f" % [last_hv.x, last_hv.y, last_hv.z])
+	print("ENDGAP tranchant->forehead fig = %.3f,%.3f,%.3f | dist %.3f" %
+		[last_gapfig.x, last_gapfig.y, last_gapfig.z, end["gap"]])
 	print("END t=%.2f plane_y=%.3f elbow_down=%+.3f palm_y=%+.3f ulnar_y=%+.3f" %
 		[end["t"], end["plane_y"], end["elbow_down"], end["palm_y"], end["ulnar_y"]])
 	print("DESCENT %d frames judged, %d broken (plane not vertical or elbow up)" % [desc_n, desc_bad])

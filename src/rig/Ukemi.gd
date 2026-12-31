@@ -337,14 +337,8 @@ const GI_SLEEVE := 0.035
 
 ## The skull and face, which reach past the head's capsule (the crown by 1.5 cm, the face by 4):
 ## a sphere a little up and forward of the head bone.
-const SKULL_CENTRE := Vector3(0.0, 0.10, 0.035)
-const SKULL_RADIUS := 0.095
-
-
 static func _skull_lowest(rig: CharacterRig) -> float:
-	var h := rig.bone_world_transform("Head")
-	var b := h.basis.orthonormalized()
-	return (h.origin + b.x * SKULL_CENTRE.x + b.y * SKULL_CENTRE.y + b.z * SKULL_CENTRE.z).y - SKULL_RADIUS
+	return Landmarks.skull_centre(rig).y - Landmarks.SKULL_RADIUS
 
 
 ## The lowest of the spheres `reach` past the end bones `tips` (per side) with radius `radius`.

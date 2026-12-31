@@ -202,3 +202,52 @@ now asserts against all three, so a bad character cannot be exported silently.
   itself, about 30 ms per character.
 - **Renderer:** Compatibility (OpenGL). Verified to run and export correctly on llvmpipe software
   rendering, which is the "laptop without a GPU" requirement.
+
+## Pose-authoring gotchas (session shomen-uchi, dec 2026)
+
+Behaviours paid for in blind render cycles; check them before redesigning a pose verb.
+
+- The stance re-solves legs and hips: `bend` on `Hips` (even `turn`) is overwritten on the
+  next settle. To swing the body, use `pivot` (turns the figure on the planted foot, feet
+  reposition) or `step` with `body_turn`; both move the feet, which is what a tai sabaki is.
+- TwoBoneIK3D does not honour an exact pole: realised angles lag the hand-built chain by
+  ~10 deg on the shoulder and up to 40 deg on the elbow, and the lag is not monotonic, so
+  closed-loop calibration on (elev, elbow) diverges. Pose by target geometry, verify by
+  printing realised angles, accept the approximation.
+- JointLimits clamp direct bone-pose writes: an exact FK chain written with
+  `set_bone_pose_rotation` does not survive the next settle. FK-for-exactness is a dead end
+  on this rig; IK + printed feedback is the working loop.
+- FingerCurl only flexes (one 0..1 slider per finger); there is no adduction API. The `arm`
+  verb's `together` option rotates each knuckle towards the middle finger by its rest gap to
+  get straight-and-joined fingers.
+- Sign of `out` on the right arm (measured): +10 deg moved the wrist from world x +0.077 to
+  +0.009, i.e. positive `out` brings the right wrist towards the struck head's centreline.
+  Trust the printed wrist, not the intuition.
+- HandOrient and the struck-head hand (research #32, docs/research-handorient-budget.md,
+  fork branch research/handorient-budget): turn=0 is NOT a broken stage — the search door is
+  open and cost(0)=0 exactly, because HandOrient only penalises range excess, never
+  misalignment: the 12.9 deg seen on screen is wrist flex inside its [-70,80] range, free of
+  charge. The forearm twist budget [−80,85] saturates at 85 for the ~85.7 deg the request
+  needs. TwoBoneIK rewrites root+middle every frame, so any roll written outside the frame
+  (TechniqueScript hacks) is overwritten at the next solve: the roll must live inside the
+  frame, between IK and JointLimits — i.e. in HandOrient's own cost. The fix is an
+  alignment (wrist-neutral) cost term, speced by map #31.
+
+## Landmarks (repères du domaine, ADR 0002)
+
+`src/rig/Landmarks.gd` possède les points de surface nommés par le glossaire — le centre du
+tranchant (bord ulnaire de la main, reconstruit du palm_box en inversant le repère oblique des
+axes de paume) et le haut du front (sphère crânienne unique, au-dessus du sourcil). Chaque repère
+se rend `{pos, axis}` en monde ; l'axis est la direction ulnaire pour le tranchant, la normale
+sortante pour le front. La sphère crânienne vit ici : `Ukemi` la lit pour son grounding, la capsule
+de `ContactSolve` héritera d'ici quand le solveur portera le bord au lieu du poignet.
+
+Dans un script de technique, un point se nomme `<personnage>.<os>.<repère>` — et seulement dans la
+mesure : `expect` et probes. Les clés d'authoring `to`/`of` gardent les noms d'os (un poignet
+épinglé sur une tête donne une main dont l'identité n'est plus le tranchant). Un repère inconnu,
+un repère sur le mauvais os ou un `offset` avec un repère échouent au parse.
+
+Lectures : `Landmarks.tranchant_center(rig, "Right")`, `Landmarks.forehead_top(rig)`,
+`Landmarks.skull_centre(rig)` ; l'axe de continuation de l'avant-bras, zéro de l'ADR 0001, se lit
+`rig.continuation_axis(side)`. `tests/check_landmarks.gd` ancre les repères au rig par des
+lectures indépendantes du module ; `tests/probe_arm_cut.gd` mesure l'écart tranchant→front.

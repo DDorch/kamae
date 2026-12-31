@@ -79,6 +79,9 @@ static func load_file(path: String) -> Dictionary:
 ## into `out_dir`/sequences. Returns the report.
 func run(script: Dictionary, out_dir: String) -> Dictionary:
 	var name: String = script.get("name", "Technique")
+	_validate_script(script)
+	if not report["errors"].is_empty():
+		return report
 	var poses_dir := out_dir.path_join("poses")
 	var seq_dir := out_dir.path_join("sequences")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(poses_dir))
@@ -619,11 +622,13 @@ func _arm(m: Dictionary) -> void:
 ## be tuned headless instead of by eye.
 var _phase_metrics := {}
 func _run_probe(p: Dictionary) -> void:
-	var a := _part(p["from"])
-	var b := _part(p["to"])
-	var pa: Vector3 = _rig(a[0]).bone_world_transform(a[1]).origin
-	var rb := _rig(b[0])
-	var pb: Vector3 = rb.bone_world_transform(b[1]).origin + _flat_basis(rb) * _local3(p.get("offset", [0.0, 0.0, 0.0]))
+	var ra := _resolve_point(str(p["from"]))
+	var rb := _resolve_point(str(p["to"]))
+	var off := Vector3.ZERO
+	if ra["landmark"] == "" and rb["landmark"] == "":
+		off = _flat_basis(rb["rig"]) * _local3(p.get("offset", [0.0, 0.0, 0.0]))
+	var pa: Vector3 = ra["pos"]
+	var pb: Vector3 = rb["pos"] + off
 	var d := pa.distance_to(pb)
 	var lim := float(p.get("max", 0.03))
 	_phase_metrics["contact"] = d
@@ -935,6 +940,50 @@ func _rig(id: String) -> CharacterRig:
 func _part(s: String) -> Array:
 	var i := s.find(".")
 	return [s, ""] if i < 0 else [s.substr(0, i), s.substr(i + 1)]
+
+
+## "<char>.<bone>" or "<char>.<bone>.<landmark>". The third segment is verification vocabulary
+## (Landmarks); authoring keys never carry it (ADR 0002, technique-scripts.md:221).
+func _split_spec(spec: String) -> Array:
+	var parts := spec.split(".")
+	return [parts[0], parts[1] if parts.size() > 1 else "", parts[2] if parts.size() > 2 else ""]
+
+
+func _validate_script(script: Dictionary) -> void:
+	for phase: Dictionary in script.get("phases", []):
+		for e: Dictionary in phase.get("expect", []):
+			if str(e.get("kind", "")) != "contact":
+				continue
+			for side in ["from", "to"]:
+				var parts := _split_spec(str(e.get(side, "")))
+				var lm: String = parts[2]
+				if lm != "" and not Landmarks.is_landmark(lm):
+					report["errors"].append("expect %s: unknown landmark %r in %s" % [e.get("kind"), lm, side])
+				if lm != "" and e.has("offset"):
+					report["errors"].append("expect %s: %s names a landmark, offset is forbidden with it" % [e.get("kind"), side])
+		for move in phase.get("do", []):
+			if not move is Dictionary:
+				continue
+			for key in ["of", "to", "target"]:
+				if move.has(key):
+					var parts := _split_spec(str(move[key]))
+					if parts[2] != "":
+						report["errors"].append("move %r: landmark %r in %r is verification-only (authoring names bones)" % [move, parts[2], key])
+
+
+## The world point a probe or expect names: a bone origin (plus an offset in the figure frame,
+## the old way), or a landmark resolved by Landmarks. Empty pos = the spec names nothing.
+func _resolve_point(spec: String) -> Dictionary:
+	var parts := _split_spec(spec)
+	if parts[0] == "" or parts[1] == "":
+		return {"pos": Vector3.INF}
+	var r := _rig(parts[0])
+	if parts[2] == "":
+		return {"pos": r.bone_world_transform(parts[1]).origin, "rig": r, "bone": parts[1], "landmark": ""}
+	var lm: Dictionary = Landmarks.resolve(r, parts[1], parts[2])
+	if lm.is_empty():
+		return {"pos": Vector3.INF}
+	return {"pos": lm["pos"], "rig": r, "bone": parts[1], "landmark": parts[2]}
 
 
 ## The figure's frame turned only about the vertical: a figure that is leaning or falling still
