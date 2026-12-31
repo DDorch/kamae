@@ -712,6 +712,8 @@ func _reset(chars: Array) -> void:
 	await st.settle()
 	for c: Dictionary in chars:
 		var r := scene.add_character(c["id"], c.get("name", c["id"]), c.get("role", "Other"))
+		if c.has("at"):
+			r.position = Vector3(c["at"][0], c["at"][1], c["at"][2])
 		if c.has("color"):
 			r.set_skin_color(Color.html(c["color"]))
 		if c.has("appearance"):

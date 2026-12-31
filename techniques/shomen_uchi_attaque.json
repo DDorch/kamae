@@ -9,8 +9,8 @@
      "place": "uke1",
      "of": "tori",
      "at": [
-      0.0,
-      1.25
+      0.08,
+      1.23
      ],
      "facing": 180
     },
@@ -67,7 +67,6 @@
      "arm": "uke1.Right",
      "elev": 30,
      "elbow": 60,
-
      "together": true
     }
    ]
@@ -123,6 +122,21 @@
      "max": 2.0
     }
    ]
+  }
+ ],
+ "characters": [
+  {
+   "id": "tori",
+   "name": "Tori",
+   "role": "Tori",
+   "gi": true,
+   "hakama": true
+  },
+  {
+   "id": "uke1",
+   "name": "Uke",
+   "role": "Uke",
+   "gi": true
   }
  ]
 }

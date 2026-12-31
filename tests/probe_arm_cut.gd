@@ -46,6 +46,7 @@ func _initialize() -> void:
 	if uke == null or tori == null:
 		print("probe: cast missing"); quit(2); return
 	var rows := []
+	var last_hv := Vector3.ZERO
 	var n := int(round(seq.duration() * FPS))
 	for i in n + 1:
 		var t := float(i) / FPS
@@ -74,6 +75,7 @@ func _initialize() -> void:
 			"palm_y": palm.y, "ulnar_y": -s.y, "head_dist": (wr - head).length(),
 			"ulnar": -s, "palmv": palm, "fingerv": f,
 			"pose": seq.steps[idx]["pose"]})
+		last_hv = uke.global_transform.basis.inverse() * (head - wr)
 		var r = rows.back()
 		var bb2: Basis = uke.global_transform.basis.orthonormalized()
 		var ffig: Vector3 = bb2.inverse() * (wr - el).normalized()
@@ -121,6 +123,7 @@ func _initialize() -> void:
 	print("ENDARM elbow_interior=%.1f deg (180 = straight) | finger-vs-point-axis=%.1f deg | sh-wrist %.3f of reach %.3f" % [elbow_ang, axis_miss, (wr2 - sh2).length(), reach])
 	print("ENDVECT ulnar=(%.3f,%.3f,%.3f) palm=(%.3f,%.3f,%.3f) finger=(%.3f,%.3f,%.3f)" %
 		[uv.x, uv.y, uv.z, pv.x, pv.y, pv.z, fv.x, fv.y, fv.z])
+	print("ENDVECT head-wrist fig = %.3f,%.3f,%.3f" % [last_hv.x, last_hv.y, last_hv.z])
 	print("END t=%.2f plane_y=%.3f elbow_down=%+.3f palm_y=%+.3f ulnar_y=%+.3f" %
 		[end["t"], end["plane_y"], end["elbow_down"], end["palm_y"], end["ulnar_y"]])
 	print("DESCENT %d frames judged, %d broken (plane not vertical or elbow up)" % [desc_n, desc_bad])
