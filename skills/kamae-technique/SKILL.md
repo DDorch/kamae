@@ -23,9 +23,16 @@ history. The loop is: read the contract, verify cheaply, render once, present.
    missing, add a named `METRIC` line in `src/posing/TechniqueScript.gd` and keep it.
 5. `point` is stale after any geometry change (forearm axis moves with elev/out/elbow).
    Two-pass: build, read the forearm axis the solver ended with, set `point` to it, rebuild.
-6. When every `EXPECT` is PASS (or the maintainer has accepted a named excess), render with
-   `tools/technique.sh` (stills + mp4), copy the mp4 into the site review directory and
-   present it. Only then commit.
+6. When every `EXPECT` is PASS (or the maintainer has accepted a named excess), present the
+   animation **in JavaScript, on a temporary HTTP server**, and wait for the maintainer's
+   validation before committing:
+   - `GALLERY_ONLY=<slug> GALLERY_OUT=<tmp-dir> PYTHONPATH=<dir with PIL> python3 tools/gallery.py`
+     (ffmpeg for the posters; slim_glb needs PIL);
+   - `python3 -m http.server <port> --directory <tmp-dir>` in the background;
+   - send the maintainer the URL `http://127.0.0.1:<port>/` (orbit, phase buttons, playback
+     speeds come with it) and wait for the modelling to be validated. Stills and mp4 are
+     supplementary only.
+   - Commit only after validation.
 
 ## Reference (consult on demand)
 
