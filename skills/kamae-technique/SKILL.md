@@ -38,7 +38,9 @@ modelling in the 3D viewer.
 - Knob effects on the wrist: `elev`/`out`/`elbow` place the wrist by FK; `out` (abduction)
   couples into wrist alignment — a straight arm (`out` 0) aligns, a large `out` bends the
   wrist against its ranges. `wrist_neutral` is an assertion (dominant cost term); whatever
-  the ranges still refuse shows up as `neutral_excess` on the METRIC line.
+  the ranges still refuse shows up as `neutral_excess` on the METRIC line. Keeping an
+  approach's parameters **and** a neutral wrist is a rig-level question (wrist ranges or the
+  forearm roll budget), not a parameter one — that is #40 territory.
 - Full script format: `docs/technique-scripts.md`. Ranges and cost terms: `docs/joints.md`.
 - Setup, tests, conventions: `CLAUDE.md`.
 - Catalog runs: `tools/export_site_media.py` (preflights GDScript, exits non-zero on any
