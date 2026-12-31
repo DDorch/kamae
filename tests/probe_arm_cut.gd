@@ -2,7 +2,8 @@ extends SceneTree
 ## Diagnostic: the shomen-uchi descent must keep the arm's cut vertical, the elbow pointed down,
 ## and the hand's edge (tranchant, ulnar side) down at the end — the palm must NOT end up down.
 ## Per frame, for uke1.Right: |plane normal y| (0 = vertical cut), elbow-below-chord metres,
-## palm normal y, ulnar axis y. VERDICT red = the maintainer's symptom is present.
+## palm normal y, ulnar axis y. ULNARMET adds, while the forearm is vertical, the tranchant and
+## palm directions in the figure frame: the tranchant must read forward (+z), the palm inward (-x). VERDICT red = the maintainer's symptom is present.
 ##
 ##   MOTION_SEQ=shomen_uchi_attaque_seule MOTION_SEQS_DIR=<dir> MOTION_POSES_DIR=<dir> \
 ##   godot --headless -s tests/probe_arm_cut.gd
@@ -81,6 +82,11 @@ func _initialize() -> void:
 		last_gapfig = bb2.inverse() * gap
 		var r = rows.back()
 		var ffig: Vector3 = bb2.inverse() * (wr - el).normalized()
+		if absf(ffig.y) > 0.9 and (i % 6 == 0):
+			print("ULNARMET t=%.2f ulnarfig=(%.2f,%.2f,%.2f) palmfig=(%.2f,%.2f,%.2f) fingfig=(%.2f,%.2f,%.2f)" %
+				[t, (bb2.inverse() * (-s)).x, (bb2.inverse() * (-s)).y, (bb2.inverse() * (-s)).z,
+				 (bb2.inverse() * palm).x, (bb2.inverse() * palm).y, (bb2.inverse() * palm).z,
+				 ffig.x, ffig.y, ffig.z])
 		var rest_h: Transform3D = sk.get_bone_global_rest(sk.find_bone("RightHand"))
 		var rest_f: Transform3D = sk.get_bone_global_rest(sk.find_bone("RightLowerArm"))
 		var hand_rest_rel: Basis = rest_f.basis.orthonormalized().inverse() * rest_h.basis.orthonormalized()

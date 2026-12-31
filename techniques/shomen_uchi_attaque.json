@@ -67,7 +67,8 @@
      "arm": "uke1.Right",
      "elev": 30,
      "elbow": 60,
-     "together": true
+     "together": true,
+     "roll": 55
     }
    ]
   },

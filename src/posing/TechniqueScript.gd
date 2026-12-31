@@ -541,6 +541,22 @@ func _arm(m: Dictionary) -> void:
 		# re-expresses the forearm to keep the hand still in world, which would fight
 		# the carry and let hand requests move the arm geometry.
 		limb.twist.enabled = false
+	elif m.has("roll"):
+		# A single authored turn of the hand about the world vertical, frozen the way carry
+		# freezes it: the asked world basis is the hand's realised one turned by "roll", and
+		# the relation to this forearm is what the strike downstream carries. The forearm
+		# never learns about it; nothing articulates the wrist during the strike. The orient
+		# flag goes on only once the carry is in place, so the IK never chases a world
+		# orientation it has not been given yet.
+		limb.target.global_position = wrist
+		await st.settle(2)
+		var f_now: Basis = r.bone_world_transform(side + "LowerArm").basis.orthonormalized()
+		var c_now: Basis = r.bone_world_transform(side + "Hand").basis.orthonormalized()
+		var want_r: Basis = Basis(Vector3.UP, deg_to_rad(float(m["roll"]))) * c_now
+		limb.target.global_transform = Transform3D(want_r, wrist)
+		limb.target.set_meta("carry_local", f_now.inverse() * want_r)
+		limb.set_orient_to_target(true)
+		limb.twist.enabled = false
 	else:
 		limb.set_orient_to_target(false)
 		limb.target.global_position = wrist
