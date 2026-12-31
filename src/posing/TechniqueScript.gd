@@ -466,13 +466,14 @@ func _hand_basis(r: CharacterRig, side: String, m: Dictionary) -> Dictionary:
 	var medial: Vector3 = r.global_transform.basis.x * (1.0 if side == "Right" else -1.0)
 	if p0.dot(medial) < 0.0:
 		p0 = -p0
-	# Lagrangian keys: [right, up, forward] in the FOREARM's rest frame, not the figure's.
-	# A request expressed here is constant whatever the chain does: extending the elbow
-	# carries the hand rigidly (the maintainer's invariant, 2026-12-31). No palm asked for
-	# keeps the rig-zero palm (p0, ADR 0001); no point keeps the fingers on continuation.
-	var bf: Basis = sk.get_bone_global_rest(sk.find_bone(side + "LowerArm")).basis.orthonormalized()
-	var f: Vector3 = (bf * _local3(m["point"])).normalized() if m.has("point") else f0
-	var pl: Vector3 = (bf * _local3(m["palm"])).normalized() if m.has("palm") else p0
+	# Keys are [right, up, forward] in the figure frame: the author names the direction the
+	# palm/point should point in this phase. The engine freezes the resulting hand relation
+	# as a local at solve time (carry below), so there is no continuous world chase.
+	var now: Basis = r.bone_world_transform(side + "Hand").basis.orthonormalized()
+	var rot_now: Basis = now * hand_rest.basis.orthonormalized().inverse()
+	var b := _flat_basis(r)
+	var f: Vector3 = (b * _local3(m["point"])).normalized() if m.has("point") else (rot_now * f0).normalized()
+	var pl: Vector3 = (b * _local3(m["palm"])).normalized() if m.has("palm") else p0
 	if not m.has("point"):
 		f = (f - pl * f.dot(pl)).normalized()
 	pl = (pl - f * pl.dot(f)).normalized()
@@ -525,17 +526,22 @@ func _arm(m: Dictionary) -> void:
 		var tr := _rig(t[0])
 		wrist = tr.bone_world_transform(t[1]).origin + _flat_basis(tr) * _local3(m.get("offset", [0.0, 0.0, 0.0]))
 	if m.has("palm") or m.has("point"):
+		limb.set_orient_to_target(true)
+		await st.settle(2)
+		# The FK chain has settled: read the continuation it just realised, build the
+		# asked world basis, and freeze the hand's relation to this forearm pose.
 		var hb: Dictionary = _hand_basis(r, side, m)
 		limb.target.global_transform = Transform3D(hb["w"], wrist)
-		limb.set_orient_to_target(true)
-		# Lagrangian carry: the hand's local relation to the forearm is frozen from the
-		# key's delta (want*had^-1) at rig zero, so it does not depend on the chain pose:
-		# moving the elbow carries the hand rigidly, wrist stays neutral.
-		var l0: Basis = r.skeleton.get_bone_rest(r.skeleton.find_bone(side + "Hand")).basis.orthonormalized()
-		limb.target.set_meta("carry_local", l0 * hb["d"])
+		var f_now: Basis = r.bone_world_transform(side + "LowerArm").basis.orthonormalized()
+		limb.target.set_meta("carry_local", f_now.inverse() * hb["w"])
+		# Carry owns the hand's relation to the forearm; TwistFollow's humerus turn
+		# re-expresses the forearm to keep the hand still in world, which would fight
+		# the carry and let hand requests move the arm geometry.
+		limb.twist.enabled = false
 	else:
 		limb.set_orient_to_target(false)
 		limb.target.global_position = wrist
+		limb.twist.enabled = limb.mode == Limb.Mode.IK
 	var mid := (shoulder + wrist) * 0.5
 	var away := elbow - mid
 	# A straight arm makes the radial pole degenerate: "away" runs along the chord, so the IK

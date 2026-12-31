@@ -83,8 +83,8 @@ func _initialize() -> void:
 		var cont: Basis = rig_forearm_world.basis * hand_rest_rel
 		var rel: Basis = cont.inverse() * rig_hand_world.basis.orthonormalized()
 		var rolldev: float = rad_to_deg(2.0 * acos(clamp(absf(rel.get_rotation_quaternion().w), 0.0, 1.0)))
-		print("METRIC t=%.2f pose=%s plane_y=%.3f elbow_down=%+.3f palm_y=%+.3f ulnar_y=%+.3f head_dist=%.3f ffig=(%.2f,%.2f,%.2f) rolldev=%.1f" %
-			[r["t"], r["pose"], r["plane_y"], r["elbow_down"], r["palm_y"], r["ulnar_y"], r["head_dist"], ffig.x, ffig.y, ffig.z, rolldev])
+		print("METRIC t=%.2f pose=%s plane_y=%.3f elbow_down=%+.3f palm_y=%+.3f ulnar_y=%+.3f head_dist=%.3f ffig=(%.2f,%.2f,%.2f) palm=(%.2f,%.2f,%.2f) rolldev=%.1f" %
+			[r["t"], r["pose"], r["plane_y"], r["elbow_down"], r["palm_y"], r["ulnar_y"], r["head_dist"], ffig.x, ffig.y, ffig.z, r["palmv"].x, r["palmv"].y, r["palmv"].z, rolldev])
 	var end_i := 0
 	for i in rows.size():
 		if rows[i]["head_dist"] < rows[end_i]["head_dist"]:

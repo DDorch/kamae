@@ -104,7 +104,12 @@
      "elev": 24.0,
      "elbow": 0,
      "together": true,
-     "out": 1.0
+     "out": 1.0,
+     "palm": [
+      -1,
+      0,
+      0
+     ]
     }
    ],
    "expect": [
