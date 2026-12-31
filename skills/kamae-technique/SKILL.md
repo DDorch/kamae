@@ -10,6 +10,15 @@ The maintainer's acceptance criteria live in the technique's `expect` block, not
 history. The loop closes when every `EXPECT` passes **and** the maintainer has validated the
 modelling in the 3D viewer.
 
+## Scope: build only what was asked
+
+Default scope is **the technique being worked on** (`tools/technique.sh techniques/<slug>.json`, or
+`build_technique.gd` on a single JSON). Never run whole-catalog generation
+(`export_site_media.py` without `--only`, loops over every technique) without an **explicit**
+maintainer request: a full run takes hours and most decisions touch one technique. When a rig
+change genuinely needs a catalog re-bake, agree the scope and the duration with the maintainer
+first, and prefer `--only` / `--resume` over a blind full run.
+
 ## Steps
 
 1. Read `techniques/<slug>.json`: the `expect` entries of the phase under work are the
