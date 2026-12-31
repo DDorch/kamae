@@ -54,6 +54,8 @@ func _initialize() -> void:
 		var stt: Dictionary = seq.state_at(t)
 		var idx: int = stt["to"] if float(stt["u"]) < 0.5 else int(stt["from"])
 		var sk: Skeleton3D = uke.skeleton
+		var rig_forearm_world: Transform3D = uke.bone_world_transform("RightLowerArm")
+		var rig_hand_world: Transform3D = uke.bone_world_transform("RightHand")
 		var sh: Vector3 = uke.bone_world_transform("RightUpperArm").origin
 		var el: Vector3 = uke.bone_world_transform("RightLowerArm").origin
 		var wr: Vector3 = uke.bone_world_transform("RightHand").origin
@@ -73,8 +75,16 @@ func _initialize() -> void:
 			"ulnar": -s, "palmv": palm, "fingerv": f,
 			"pose": seq.steps[idx]["pose"]})
 		var r = rows.back()
-		print("METRIC t=%.2f pose=%s plane_y=%.3f elbow_down=%+.3f palm_y=%+.3f ulnar_y=%+.3f head_dist=%.3f" %
-			[r["t"], r["pose"], r["plane_y"], r["elbow_down"], r["palm_y"], r["ulnar_y"], r["head_dist"]])
+		var bb2: Basis = uke.global_transform.basis.orthonormalized()
+		var ffig: Vector3 = bb2.inverse() * (wr - el).normalized()
+		var rest_h: Transform3D = sk.get_bone_global_rest(sk.find_bone("RightHand"))
+		var rest_f: Transform3D = sk.get_bone_global_rest(sk.find_bone("RightLowerArm"))
+		var hand_rest_rel: Basis = rest_f.basis.orthonormalized().inverse() * rest_h.basis.orthonormalized()
+		var cont: Basis = rig_forearm_world.basis * hand_rest_rel
+		var rel: Basis = cont.inverse() * rig_hand_world.basis.orthonormalized()
+		var rolldev: float = rad_to_deg(2.0 * acos(clamp(absf(rel.get_rotation_quaternion().w), 0.0, 1.0)))
+		print("METRIC t=%.2f pose=%s plane_y=%.3f elbow_down=%+.3f palm_y=%+.3f ulnar_y=%+.3f head_dist=%.3f ffig=(%.2f,%.2f,%.2f) rolldev=%.1f" %
+			[r["t"], r["pose"], r["plane_y"], r["elbow_down"], r["palm_y"], r["ulnar_y"], r["head_dist"], ffig.x, ffig.y, ffig.z, rolldev])
 	var end_i := 0
 	for i in rows.size():
 		if rows[i]["head_dist"] < rows[end_i]["head_dist"]:
