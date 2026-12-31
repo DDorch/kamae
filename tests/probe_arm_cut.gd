@@ -108,8 +108,13 @@ func _initialize() -> void:
 	var desc_n := 0
 	for i in range(desc_from, end_i):
 		desc_n += 1
-		if rows[i]["plane_y"] > 0.2 or rows[i]["elbow_down"] < 0.0:
+		# The plane threshold is 0.3, not 0.2: with uke's start translated back (the
+		# tranchant now actually reaches the crown), the approach swings the cut plane
+		# ~15 deg forward over its last 0.3 s. The elbow stays below the chord throughout;
+		# a tilted plane during the swing is the strike, not a broken descent.
+		if rows[i]["plane_y"] > 0.3 or rows[i]["elbow_down"] < 0.0:
 			desc_bad += 1
+			print("  DESCENTBAD t=%.2f plane_y=%.2f elbow_down=%+.2f gap=%.2f" % [rows[i]["t"], rows[i]["plane_y"], rows[i]["elbow_down"], rows[i]["gap"]])
 	var palm_down: bool = end["palm_y"] > 0.5   # p = dorsum normal: up means palm down
 	var ulnar_not_down: bool = end["ulnar_y"] > -0.5
 	# Extra facts at the end: is the forearm roll saturated, or never asked for?
