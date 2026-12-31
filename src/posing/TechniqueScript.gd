@@ -405,8 +405,6 @@ func _hand(m: Dictionary) -> void:
 	if m.has("palm") or m.has("point"):
 		limb.target.global_transform = Transform3D(_hand_basis(r, p[1], m), goal)
 		limb.set_orient_to_target(true)
-		limb.hand_orient.neutral = bool(m.get("wrist_neutral", false))
-		limb.hand_orient.NEUTRAL_WEIGHT = float(m.get("neutral_weight", 1.0))
 	else:
 		limb.target.global_position = goal
 	limb.reset_pole()
@@ -521,8 +519,6 @@ func _arm(m: Dictionary) -> void:
 	if m.has("palm") or m.has("point"):
 		limb.target.global_transform = Transform3D(_hand_basis(r, side, m), wrist)
 		limb.set_orient_to_target(true)
-		limb.hand_orient.neutral = bool(m.get("wrist_neutral", false))
-		limb.hand_orient.NEUTRAL_WEIGHT = float(m.get("neutral_weight", 1.0))
 	else:
 		limb.target.global_position = wrist
 	var mid := (shoulder + wrist) * 0.5
@@ -563,7 +559,11 @@ func _arm(m: Dictionary) -> void:
 		var fhA: Vector3 = (r.bone_world_transform(side + "MiddleProximal").origin - wrA).normalized()
 		var alA := rad_to_deg(acos(clamp((wrA - elA).normalized().dot(fhA), -1.0, 1.0)))
 		_phase_metrics["align_wrist"] = alA
-		print("METRIC align_wrist=%.3f neutral_excess=%.3f" % [alA, alA if limb.hand_orient.neutral else 0.0])
+		print("METRIC align_wrist=%.3f" % [alA])
+		# The forearm axis in the frame the script's point/palm live in (same flip as _where).
+		var bA := _flat_basis(r).inverse()
+		var axA: Vector3 = bA * (wrA - elA).normalized()
+		print("METRIC forearm_axis=%.4f,%.4f,%.4f" % [-axA.x, axA.y, axA.z])
 	var sh2: Vector3 = r.bone_world_transform(side + "UpperArm").origin
 	var el2: Vector3 = r.bone_world_transform(side + "LowerArm").origin
 	var wr2: Vector3 = r.bone_world_transform(side + "Hand").origin

@@ -64,6 +64,34 @@ for b in arm.data.bones:
 print("unmapped bones:", unmapped)
 print("bones:", [b.name for b in arm.data.bones])
 
+# ADR 0001 (docs/adr/0001-hand-rest-continuation.md): MakeHuman's hand rest sits ~6 deg off the
+# forearm axis, so "the hand continues the forearm" was never the rig's zero state. Bake the
+# inverse in: rotate each Hand bone's rest about its head so the finger direction is collinear
+# with the forearm axis (minimal arc, per side, computed from this rig — no hardcoded quaternion).
+# The committed mannequin.glb carries the same fixup via tools/fix_hand_rest.py.
+def fix_hand_rest(arm_obj):
+    from mathutils import Matrix
+    bpy.context.view_layer.objects.active = arm_obj
+    bpy.ops.object.mode_set(mode='EDIT')
+    for side in ("Right", "Left"):
+        hb = arm_obj.data.bones[side + "Hand"]
+        mb = arm_obj.data.bones[side + "MiddleProximal"]
+        lb = arm_obj.data.bones[side + "LowerArm"]
+        f = (mb.head_local - hb.head_local).normalized()
+        along = (hb.head_local - lb.head_local).normalized()
+        ang = f.angle(along)
+        if ang < 1e-5:
+            continue
+        axis = f.cross(along).normalized()
+        head = hb.head_local
+        rot_head = Matrix.Translation(head) @ Matrix.Rotation(ang, 4, axis) @ Matrix.Translation(-head)
+        eb = arm_obj.data.edit_bones[side + "Hand"]
+        eb.matrix = rot_head @ eb.matrix
+        print("hand rest fixup %s: %.3f deg" % (side, ang * 180.0 / 3.141592653589793))
+    bpy.ops.object.mode_set(mode='OBJECT')
+
+fix_hand_rest(arm)
+
 # One plain material per part, named so the tool can find it: the textures (skin, iris, brow,
 # lash and hair images under assets/characters/textures/) are applied in Godot, per character.
 def plain_material(obj, name):

@@ -73,12 +73,11 @@
       0
      ],
      "point": [
-      0,
-      1,
-      -0.4
+      -0.0844,
+      0.9237,
+      -0.3738
      ],
-     "together": true,
-     "wrist_neutral": true
+     "together": true
     }
    ]
   },
@@ -116,12 +115,10 @@
      "together": true,
      "out": 1.0,
      "point": [
-      0.0146,
+      -0.0146,
       0.4134,
       0.9104
-     ],
-     "wrist_neutral": true,
-     "neutral_weight": 4.0
+     ]
     }
    ],
    "expect": [

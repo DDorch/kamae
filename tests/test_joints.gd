@@ -46,7 +46,14 @@ func _initialize() -> void:
 	check(absf(shoulder["abd"] - 42.0) < 3.0 and absf(shoulder["flex"]) < 3.0, "the rest shoulder reads as 42° of abduction, the A-pose (%s)" % Joints.readout(j.spec("RightUpperArm"), shoulder))
 	for bone in ["LeftHand", "RightFoot", "Spine", "LeftIndexProximal"]:
 		var a := Joints.angles(j.spec(bone), sk.get_bone_rest(sk.find_bone(bone)).basis.get_rotation_quaternion())
-		check(absf(a["flex"]) < 7.0 and absf(a["abd"]) < 4.0 and absf(a["twist"]) < 1.0, "%s rests near neutral (%s)" % [bone, Joints.readout(j.spec(bone), a)])
+		# ADR 0001: the hand rest continues the forearm, so the wrist reads near zero at rest;
+		# the local decomposition keeps a ~1° convention residual (the world-space continuation
+		# is verified at 0.03° by the rest probe and by METRIC align_wrist), the other bones
+		# keep their anatomical rest bounds.
+		var is_hand: bool = bone.ends_with("Hand")
+		var lim_flex := 1.5 if is_hand else 7.0
+		var lim_abd := 1.5 if is_hand else 4.0
+		check(absf(a["flex"]) < lim_flex and absf(a["abd"]) < lim_abd and absf(a["twist"]) < 1.0, "%s rests near neutral (%s)" % [bone, Joints.readout(j.spec(bone), a)])
 	check(j.spec("RightLowerArm")["names"]["twist"].has("pronation") and j.spec("LeftFoot")["names"]["twist"].has("inversion"), "twists are named for what they are")
 
 	# --- the arithmetic ---------------------------------------------------------------------

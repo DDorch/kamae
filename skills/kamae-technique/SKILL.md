@@ -23,7 +23,9 @@ modelling in the 3D viewer.
 4. Iterate on the move parameters. Measurements live as named `METRIC` lines in
    `src/posing/TechniqueScript.gd`; a missing measurement gets added there.
 5. `point` goes stale after any geometry change (the forearm axis moves with elev/out/elbow).
-   Two-pass: build, read the forearm axis the solver ended with, set `point` to it, rebuild.
+   Two-pass: build, read `METRIC forearm_axis` (the forearm axis in the script's frame, X
+   flipped like `_where`), set `point` to it, rebuild. When the technique wants continuation,
+   `point` **is** that axis and `align_wrist` then reads ~0.
 6. When every `EXPECT` passes (or the maintainer has accepted a named excess), serve the
    3D-only review page and wait for the validation:
    - `GALLERY_ONLY=<slug> GALLERY_NO_VIDEO=1 GALLERY_OUT=<tmp-dir> python3 tools/gallery.py`
@@ -35,13 +37,12 @@ modelling in the 3D viewer.
 
 ## Reference (consult on demand)
 
-- Knob effects on the wrist: `elev`/`out`/`elbow` place the wrist by FK; `out` (abduction)
-  couples into wrist alignment — a straight arm (`out` 0) aligns, a large `out` bends the
-  wrist against its ranges. `wrist_neutral` is an assertion (dominant cost term); whatever
-  the ranges still refuse shows up as `neutral_excess` on the METRIC line. Keeping an
-  approach's parameters **and** a neutral wrist is a rig-level question (wrist ranges or the
-  forearm roll budget), not a parameter one — that is #40 territory.
-- Full script format: `docs/technique-scripts.md`. Ranges and cost terms: `docs/joints.md`.
-- Setup, tests, conventions: `CLAUDE.md`.
+- The rig's zero is continuation: the hand rest continues the forearm (ADR 0001), so there is no
+  neutrality knob and no cost term — `point` set to `METRIC forearm_axis` gives `align_wrist` ~0.
+  `out` (abduction) still couples into what the wrist has to do when a request asks for swing;
+  whatever the ranges refuse is named on `METRIC align_wrist`, never clamped silently.
+- Full script format: `docs/technique-scripts.md`. Ranges, continuation and the solver:
+  `docs/joints.md`. Decisions recorded: `docs/adr/`.
+- Setup, tests, conventions: `AGENTS.md` (binding rules) and `CLAUDE.md` (setup detail).
 - Catalog runs: `tools/export_site_media.py` (preflights GDScript, exits non-zero on any
   failed technique).

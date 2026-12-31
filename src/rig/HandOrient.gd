@@ -27,13 +27,12 @@ extends SkeletonModifier3D
 @export var middle_bone: String = ""
 ## Without a rig (no joint catalogue) the middle bone takes this share of the roll, unbounded,
 ## which is what this modifier did before the joints had ranges.
-## Wrist-neutrality weight (deg^-1) charged on flex+abd from zero; 0 disables the term.
-@export var NEUTRAL_WEIGHT := 1.0
-## A neutral wrist is an assertion, not a preference: the term dominates, so the turn and the
-## forearm roll pay before the wrist bends; whatever the ranges still refuse is reported.
-const NEUTRAL_PRIORITY := 100.0
-## Per-limb switch: a strike asks for the wrist in line with the forearm; grips do not.
-@export var neutral := false
+## Wrist neutrality is the rig's zero state, not a cost: since ADR 0001 the hand rest basis
+## continues the forearm (tools/fix_hand_rest.py, generate_mannequin.py), so an un-oriented hand
+## needs no term to stay in line. What a request asks beyond continuation is decomposed here —
+## twist about the forearm axis is satisfied by roll and turn (free within the ranges), the wrist
+## takes only the swing, and whatever the ranges refuse is reported as excess, never clamped
+## silently.
 @export var twist_share: float = 0.7
 ## The shoulder or hip being out of range costs this much more than the wrist being out.
 const ROOT_WEIGHT := 4.0
@@ -140,11 +139,6 @@ func _through_the_limb(sk: Skeleton3D, wanted: Basis, joints: Joints) -> void:
 		var cost: float
 		if is_arm:
 			cost = LimbTurn.excess(end_spec, wrist, end_ctx) + LimbTurn.TURN_COST_PER_DEG * absf(phi_deg)
-			# Aiki-do contract (map #31): the wrist stays in line with the forearm, so deviation
-			# from neutral is charged the way range excess is — otherwise a 12-deg wrist bend
-			# inside its range is free and the hand never aligns.
-			if neutral and NEUTRAL_WEIGHT > 0.0:
-				cost += NEUTRAL_WEIGHT * NEUTRAL_PRIORITY * (absf(rad_to_deg(wrist.get("flex", 0.0))) + absf(rad_to_deg(wrist.get("abd", 0.0))))
 		else:
 			var e := Joints.excess(end_spec, wrist)
 			cost = e["abd"] + e["twist"] + LEG_TURN_COST_PER_DEG * absf(phi_deg)

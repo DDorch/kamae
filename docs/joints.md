@@ -119,6 +119,13 @@ does the tool:
   scored as an open hand, a fist's wrist at 70° of extension looked free, the arm stopped turning
   there, and the fist rule then refused the last 20° — which is what every rear hand on a jo or a
   bokken used to show.
+- **Continuation, le zéro du rig (ADR 0001).** Le repos de la main continue l'avant-bras : au
+  repos, doigts et axe de l'avant-bras sont colinéaires (0,03° mesuré, les deux figures). Un membre
+  sans demande d'orientation continue donc l'avant-bras par construction ; une demande
+  `point`/`palm` est décomposée — le roulis est satisfait par le roll de l'avant-bras et le tour
+  de membre dans les bornes, le poignet ne prend que le swing — et ce que les amplitudes refusent
+  est nommé (`METRIC align_wrist`), jamais clampé en silence. Il n'existe plus de knob de coût
+  pour la neutralité du poignet : le zéro étant géométrique, l'assertion n'a plus de raison d'être.
 - What is still left is the wrist's, and `JointLimits` holds it. The hand is then on its point
   but short of its orientation by exactly what the wrist could not give, and the panel says so.
 
