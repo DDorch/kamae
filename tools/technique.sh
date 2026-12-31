@@ -8,11 +8,21 @@
 # how smoothly it moves (smooth.txt).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-GODOT="${GODOT:-godot}"
+# The environment resolves itself: GODOT, XDG_DATA_HOME and PIL come from tools/kamae_env.py, so
+# no caller has to remember an env var. `tools/technique.sh doctor` prints what resolves.
+if [ "${1:-}" = "doctor" ]; then exec python3 tools/kamae_env.py doctor; fi
+if [ -z "${GODOT:-}" ]; then GODOT=$(python3 tools/kamae_env.py --godot 2>/dev/null || true); fi
+[ -n "$GODOT" ] || { echo "technique.sh: no Godot binary found; set GODOT=/path/to/godot" >&2; exit 1; }
+export XDG_DATA_HOME="${XDG_DATA_HOME:-/tmp/godotdata}"; mkdir -p "$XDG_DATA_HOME"
 script="$1"; shift || true
 video=1; [ "${1:-}" = "--no-video" ] && video=0
 RUN="$GODOT"; if [ -z "${DISPLAY:-}" ] && command -v xvfb-run >/dev/null; then RUN="xvfb-run -a $GODOT"; fi
 mkdir -p techniques/build && touch techniques/build/.gdignore
+# Parse preflight: a GDScript syntax error costs a full failed build otherwise; seen here in seconds.
+for m in src/posing/TechniqueScript.gd src/rig/HandOrient.gd; do
+  timeout 60 "$GODOT" --headless --check-only -s "res://$m" >/dev/null 2>&1 \
+    || { echo "technique.sh: preflight — $m does not parse" >&2; exit 1; }
+done
 timeout 120 "$GODOT" --headless --import >/dev/null 2>&1 || true
 if [ "${SKIP_BUILD:-0}" = 1 ]; then   # re-render (or compare) what was built last time
   slug=$(python3 -c "import json,re,sys; print(re.sub(r'[^a-z0-9]+','_',json.load(open(sys.argv[1]))['name'].lower()).strip('_'))" "$script")

@@ -26,8 +26,9 @@ first, and prefer `--only` / `--resume` over a blind full run.
    user states that has no `expect` entry gets encoded before iterating.
 2. After any GDScript edit, run `--check-only` on the edited script: a parse error costs a
    full failed build otherwise.
-3. Headless build, no renders:
-   `XDG_DATA_HOME=/tmp/godotdata MOTION=0 FLOOR=0 SMOOTH=0 $GODOT --headless -s tools/build_technique.gd -- techniques/<slug>.json`
+3. Headless build, no renders, via the self-resolving entry point (no GODOT/PYTHONPATH/XDG to
+   remember; `tools/technique.sh doctor` prints what resolves if anything is missing):
+   `MOTION=0 FLOOR=0 SMOOTH=0 VIEWER=0 tools/technique.sh techniques/<slug>.json --no-video`
    Read the `METRIC` and `EXPECT` lines; a non-zero exit means the contract is broken.
 4. Iterate on the move parameters. Measurements live as named `METRIC` lines in
    `src/posing/TechniqueScript.gd`; a missing measurement gets added there.

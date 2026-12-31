@@ -15,6 +15,9 @@ import os
 import struct
 import sys
 
+from kamae_env import ensure_pil
+
+ensure_pil()  # the system python may lack Pillow; kamae_env adds known lib dirs
 from PIL import Image
 
 TINY_PNG = None

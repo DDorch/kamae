@@ -16,7 +16,9 @@ Sorties :
   --site-out  sous-ensemble approuvé : seuls les mouvements du référentiel dont
               mediaApprouvee est vrai (+ figures). Un brouillon non approuvé n'atteint jamais le site.
 
-    Pillow (PIL) est requis pour mincer les figures : PYTHONPATH=/path/pylibs python3 tools/...
+    Pillow (PIL) est requis pour mincer les figures : tools/kamae_env.py ajoute les répertoires
+    connus (ex. /tmp/pylibs) si le python système ne l'a pas ; GODOT et XDG_DATA_HOME se résolvent
+    de la même façon — voir `python3 tools/kamae_env.py doctor`.
     python3 tools/export_site_media.py --referentiel /path/site/data/referentiel.json \
         --out techniques/build/site-media --site-out /path/site/public/kamae/media \
         [--godot /path/Godot] [--skip-build] [--only slug[,slug...]]
@@ -28,6 +30,8 @@ import os
 import re
 import subprocess
 import sys
+
+import kamae_env
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -71,11 +75,12 @@ def main():
     ap.add_argument("--referentiel", help="data/referentiel.json du site (libellés, approbation)")
     ap.add_argument("--out", required=True, help="arbre canonique (toutes les techniques construites)")
     ap.add_argument("--site-out", help="sous-ensemble approuvé (mediaApprouvee) + figures, prêt à copier sur le site")
-    ap.add_argument("--godot", default=os.environ.get("GODOT", "godot"))
+    ap.add_argument("--godot", default=os.environ.get("GODOT"))
     ap.add_argument("--skip-build", action="store_true", help="réutilise le dernier build (technique.sh SKIP_BUILD=1)")
     ap.add_argument("--only", help="liste de slugs (tirets ou underscores) à construire, sinon tout")
     ap.add_argument("--resume", action="store_true", help="saute les techniques déjà assemblées dans --out")
     args = ap.parse_args()
+    args.godot = kamae_env.resolve_godot(args.godot)
 
     # Pré-vol : une erreur de syntaxe GDScript coûte 124 builds ratés silencieux ; on la voit ici en 5 s.
     for script in ("res://src/posing/TechniqueScript.gd", "res://src/rig/HandOrient.gd"):
@@ -102,6 +107,7 @@ def main():
     echecs = 0
     for fichier in fichiers:
       try:
+          print(f"== {fichier}", flush=True)
           chemin = os.path.join(args.techniques, fichier)
           if args.resume:
               _name = json.load(open(chemin)).get("name", fichier[:-5])

@@ -18,5 +18,8 @@ rules; when the two disagree, this file wins.
 
 - Technique script format and the conventions learned the hard way: `docs/technique-scripts.md`.
 - Joints, ranges and the solver's cost terms: `docs/joints.md`.
+- Generation entry points resolve their own environment (godot, PIL, XDG) through
+  `tools/kamae_env.py`; `tools/technique.sh doctor` prints what resolves. Never hand-set those
+  env vars when a tool can.
 - Decisions recorded so they are not re-litigated: `docs/adr/`.
 - Catalog of site media: `tools/export_site_media.py --help` (fails loudly, preflights GDScript).
