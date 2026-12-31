@@ -67,16 +67,7 @@
      "arm": "uke1.Right",
      "elev": 30,
      "elbow": 60,
-     "palm": [
-      -1,
-      0,
-      0
-     ],
-     "point": [
-      -0.0044,
-      0.9968,
-      -0.0804
-     ],
+
      "together": true
     }
    ]
@@ -113,12 +104,7 @@
      "elev": 24.0,
      "elbow": 0,
      "together": true,
-     "out": 1.0,
-     "point": [
-      -0.0146,
-      0.4134,
-      0.9104
-     ]
+     "out": 1.0
     }
    ],
    "expect": [

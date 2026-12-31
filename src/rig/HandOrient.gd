@@ -75,10 +75,20 @@ func _process_modification_with_delta(_delta: float) -> void:
 	# Rotation only, expressed as a *local* pose rotation against the parent the IK just solved.
 	# Writing a global pose here instead (set_bone_global_pose) makes Godot derive a local
 	# transform that can carry scale and shear, which stretches the skinned arm into a ribbon.
-	var wanted := (sk.global_transform.affine_inverse() * target.global_transform).basis.orthonormalized()
+	var carry = target.get_meta("carry_local", null) if target.has_meta("carry_local") else null
+	var wanted: Basis
+	if carry is Basis:
+		# Lagrangian carry: the hand keeps its authored local relation to the forearm;
+		# the chain moves, the hand is carried. No world orientation to chase.
+		var midb := sk.get_bone_global_pose(_middle).basis.orthonormalized() if _middle >= 0 else Basis.IDENTITY
+		wanted = midb * (carry as Basis)
+	else:
+		wanted = (sk.global_transform.affine_inverse() * target.global_transform).basis.orthonormalized()
 	var parent := sk.get_bone_parent(_bone)
 	var joints: Joints = rig.joints if rig else null
-	if parent >= 0 and _middle == parent and joints and joints.has(middle_bone) and joints.has(bone_name):
+	if carry is Basis:
+		pass  # no search: the wrist write below holds the carried local exactly
+	elif parent >= 0 and _middle == parent and joints and joints.has(middle_bone) and joints.has(bone_name):
 		_through_the_limb(sk, wanted, joints)
 	elif parent >= 0 and _middle == parent:
 		# No catalogue: the forearm takes a fixed share of the roll, as it always did.

@@ -403,8 +403,11 @@ func _hand(m: Dictionary) -> void:
 		goal = shoulder + _flat_basis(r) * _local3(m.get("at", [0.0, -0.5, 0.1]))
 	var limb: Limb = r.limbs[p[1] + "Arm"]
 	if m.has("palm") or m.has("point"):
-		limb.target.global_transform = Transform3D(_hand_basis(r, p[1], m), goal)
+		var hb: Dictionary = _hand_basis(r, p[1], m)
+		limb.target.global_transform = Transform3D(hb["w"], goal)
 		limb.set_orient_to_target(true)
+		var l0: Basis = r.skeleton.get_bone_rest(r.skeleton.find_bone(p[1] + "Hand")).basis.orthonormalized()
+		limb.target.set_meta("carry_local", l0 * hb["d"])
 	else:
 		limb.target.global_position = goal
 	limb.reset_pole()
@@ -451,7 +454,7 @@ func _refit(m: Dictionary) -> void:
 ## With neither asked, both stay as near as they can be to where they are now. Worked out from
 ## the rest pose, where the fingers run from the wrist to the middle knuckle and the palm faces
 ## the body.
-func _hand_basis(r: CharacterRig, side: String, m: Dictionary) -> Basis:
+func _hand_basis(r: CharacterRig, side: String, m: Dictionary) -> Dictionary:
 	var sk := r.skeleton
 	var g := sk.global_transform
 	var rest := func(bone: String) -> Transform3D: return g * sk.get_bone_global_rest(sk.find_bone(bone))
@@ -463,28 +466,20 @@ func _hand_basis(r: CharacterRig, side: String, m: Dictionary) -> Basis:
 	var medial: Vector3 = r.global_transform.basis.x * (1.0 if side == "Right" else -1.0)
 	if p0.dot(medial) < 0.0:
 		p0 = -p0
-	var now: Basis = r.bone_world_transform(side + "Hand").basis.orthonormalized()
-	var rot_now: Basis = now * hand_rest.basis.orthonormalized().inverse()
-	var b := _flat_basis(r)
-	var f: Vector3 = (b * _local3(m["point"])).normalized() if m.has("point") else (rot_now * f0).normalized()
-	var pl: Vector3
-	if m.has("palm"):
-		pl = (b * _local3(m["palm"])).normalized()
-	elif m.has("point"):
-		# No palm asked for: do NOT keep the current palm. Keeping it inherits the forearm's
-		# twist from the previous phase (the pronation that turns the elbow inward and ends the
-		# strike palm-down, maintainer's 2026-12-31 report); asking the rig-zero palm instead
-		# (ADR 0001's continuation at zero twist) makes the roll search unwind that twist.
-		pl = p0
-	else:
-		pl = (rot_now * p0).normalized()
+	# Lagrangian keys: [right, up, forward] in the FOREARM's rest frame, not the figure's.
+	# A request expressed here is constant whatever the chain does: extending the elbow
+	# carries the hand rigidly (the maintainer's invariant, 2026-12-31). No palm asked for
+	# keeps the rig-zero palm (p0, ADR 0001); no point keeps the fingers on continuation.
+	var bf: Basis = sk.get_bone_global_rest(sk.find_bone(side + "LowerArm")).basis.orthonormalized()
+	var f: Vector3 = (bf * _local3(m["point"])).normalized() if m.has("point") else f0
+	var pl: Vector3 = (bf * _local3(m["palm"])).normalized() if m.has("palm") else p0
 	if not m.has("point"):
-		# Keep the fingers as near as they are, square to the palm asked for.
 		f = (f - pl * f.dot(pl)).normalized()
 	pl = (pl - f * pl.dot(f)).normalized()
 	var want := Basis(f, pl, f.cross(pl))
 	var had := Basis(f0, p0, f0.cross(p0))
-	return (want * had.inverse() * hand_rest.basis.orthonormalized()).orthonormalized()
+	var d := want * had.inverse()
+	return {"w": (d * hand_rest.basis.orthonormalized()).orthonormalized(), "d": d}
 
 
 ## "arm": poses the whole arm, not only the hand. "elev" raises the upper arm above the
@@ -530,9 +525,16 @@ func _arm(m: Dictionary) -> void:
 		var tr := _rig(t[0])
 		wrist = tr.bone_world_transform(t[1]).origin + _flat_basis(tr) * _local3(m.get("offset", [0.0, 0.0, 0.0]))
 	if m.has("palm") or m.has("point"):
-		limb.target.global_transform = Transform3D(_hand_basis(r, side, m), wrist)
+		var hb: Dictionary = _hand_basis(r, side, m)
+		limb.target.global_transform = Transform3D(hb["w"], wrist)
 		limb.set_orient_to_target(true)
+		# Lagrangian carry: the hand's local relation to the forearm is frozen from the
+		# key's delta (want*had^-1) at rig zero, so it does not depend on the chain pose:
+		# moving the elbow carries the hand rigidly, wrist stays neutral.
+		var l0: Basis = r.skeleton.get_bone_rest(r.skeleton.find_bone(side + "Hand")).basis.orthonormalized()
+		limb.target.set_meta("carry_local", l0 * hb["d"])
 	else:
+		limb.set_orient_to_target(false)
 		limb.target.global_position = wrist
 	var mid := (shoulder + wrist) * 0.5
 	var away := elbow - mid
@@ -589,6 +591,9 @@ func _arm(m: Dictionary) -> void:
 		var bA := _flat_basis(r).inverse()
 		var axA: Vector3 = bA * (wrA - elA).normalized()
 		print("METRIC forearm_axis=%.4f,%.4f,%.4f" % [-axA.x, axA.y, axA.z])
+		var bfA: Basis = r.skeleton.get_bone_global_rest(r.skeleton.find_bone(side + "LowerArm")).basis.orthonormalized()
+		var axF: Vector3 = bfA.inverse() * (wrA - elA).normalized()
+		print("METRIC forearm_axis_f=%.4f,%.4f,%.4f" % [axF.x, axF.y, axF.z])
 	var sh2: Vector3 = r.bone_world_transform(side + "UpperArm").origin
 	var el2: Vector3 = r.bone_world_transform(side + "LowerArm").origin
 	var wr2: Vector3 = r.bone_world_transform(side + "Hand").origin

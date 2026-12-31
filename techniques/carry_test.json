@@ -1,0 +1,12 @@
+{
+ "name": "Carry test",
+ "about": "Invariant lagrangien: coude 90 puis 0, main identique.",
+ "phases": [
+  {"name": "A", "do": [
+    {"arm": "uke1.Right", "elev": 0, "elbow": 90, "palm": [-1, 0, 0]}
+  ]},
+  {"name": "B", "do": [
+    {"arm": "uke1.Right", "elev": 0, "elbow": 0, "palm": [-1, 0, 0]}
+  ]}
+ ]
+}
