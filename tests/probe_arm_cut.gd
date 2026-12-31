@@ -1,0 +1,132 @@
+extends SceneTree
+## Diagnostic: the shomen-uchi descent must keep the arm's cut vertical, the elbow pointed down,
+## and the hand's edge (tranchant, ulnar side) down at the end — the palm must NOT end up down.
+## Per frame, for uke1.Right: |plane normal y| (0 = vertical cut), elbow-below-chord metres,
+## palm normal y, ulnar axis y. VERDICT red = the maintainer's symptom is present.
+##
+##   MOTION_SEQ=shomen_uchi_attaque_seule MOTION_SEQS_DIR=<dir> MOTION_POSES_DIR=<dir> \
+##   godot --headless -s tests/probe_arm_cut.gd
+
+const FPS := float(MovieExport.FPS)
+
+var scene: PosingScene
+var ctrl: PoseController
+var director: GripDirector
+var player: SequencePlayer
+
+
+func _initialize() -> void:
+	await process_frame
+	var world := Node3D.new(); root.add_child(world)
+	scene = PosingScene.new(); world.add_child(scene)
+	var cam := Camera3D.new(); world.add_child(cam)
+	var gizmo := RotationGizmo.new(); world.add_child(gizmo)
+	ctrl = PoseController.new(); world.add_child(ctrl); ctrl.setup(scene, cam, gizmo)
+	director = GripDirector.new(); world.add_child(director); director.setup(scene, ctrl)
+	player = SequencePlayer.new(); world.add_child(player); player.setup(scene, director)
+	await physics_frame
+	var seqs_dir := OS.get_environment("MOTION_SEQS_DIR")
+	var poses_dir := OS.get_environment("MOTION_POSES_DIR")
+	var slug := OS.get_environment("MOTION_SEQ") if OS.get_environment("MOTION_SEQ") != "" else "shomen_uchi_attaque_seule"
+	var seq := Sequence.load(seqs_dir.path_join(slug + ".json"))
+	if seq == null:
+		print("probe: sequence not found in ", seqs_dir); quit(2); return
+	if not player.load_sequence(seq, poses_dir).is_empty():
+		print("probe: missing poses"); quit(2); return
+	PoseFile.apply(player.poses[seq.steps[0]["pose"]], scene, director, ctrl)
+	await settle(4)
+	await player.prepare()
+	var uke = null
+	var tori = null
+	for r in scene.characters:
+		if r.character_id == "uke1":
+			uke = r
+		if r.character_id == "tori":
+			tori = r
+	if uke == null or tori == null:
+		print("probe: cast missing"); quit(2); return
+	var rows := []
+	var n := int(round(seq.duration() * FPS))
+	for i in n + 1:
+		var t := float(i) / FPS
+		player.seek(t)
+		await settle(3)
+		var stt: Dictionary = seq.state_at(t)
+		var idx: int = stt["to"] if float(stt["u"]) < 0.5 else int(stt["from"])
+		var sk: Skeleton3D = uke.skeleton
+		var sh: Vector3 = uke.bone_world_transform("RightUpperArm").origin
+		var el: Vector3 = uke.bone_world_transform("RightLowerArm").origin
+		var wr: Vector3 = uke.bone_world_transform("RightHand").origin
+		var mid: Vector3 = uke.bone_world_transform("RightMiddleProximal").origin
+		var ip: Vector3 = uke.bone_world_transform("RightIndexProximal").origin
+		var lp: Vector3 = uke.bone_world_transform("RightLittleProximal").origin
+		var head: Vector3 = tori.bone_world_transform("Head").origin
+		var n1: Vector3 = (el - sh).normalized()
+		var n2: Vector3 = (wr - el).normalized()
+		var plane_y: float = absf(n1.cross(n2).normalized().y)
+		var elbow_down: float = ((sh + wr) * 0.5).y - el.y
+		var f: Vector3 = (mid - wr).normalized()
+		var s: Vector3 = (ip - lp).normalized()
+		var palm: Vector3 = f.cross(s).normalized()
+		rows.append({"t": t, "plane_y": plane_y, "elbow_down": elbow_down,
+			"palm_y": palm.y, "ulnar_y": -s.y, "head_dist": (wr - head).length(),
+			"ulnar": -s, "palmv": palm, "fingerv": f,
+			"pose": seq.steps[idx]["pose"]})
+		var r = rows.back()
+		print("METRIC t=%.2f pose=%s plane_y=%.3f elbow_down=%+.3f palm_y=%+.3f ulnar_y=%+.3f head_dist=%.3f" %
+			[r["t"], r["pose"], r["plane_y"], r["elbow_down"], r["palm_y"], r["ulnar_y"], r["head_dist"]])
+	var end_i := 0
+	for i in rows.size():
+		if rows[i]["head_dist"] < rows[end_i]["head_dist"]:
+			end_i = i
+	var end: Dictionary = rows[end_i]
+	var desc_from := 0
+	for i in rows.size():
+		if rows[i]["head_dist"] > 0.35:
+			desc_from = i
+	var desc_bad := 0
+	var desc_n := 0
+	for i in range(desc_from, end_i):
+		desc_n += 1
+		if rows[i]["plane_y"] > 0.2 or rows[i]["elbow_down"] < 0.0:
+			desc_bad += 1
+	var palm_down: bool = end["palm_y"] > 0.5   # p = dorsum normal: up means palm down
+	var ulnar_not_down: bool = end["ulnar_y"] > -0.5
+	# Extra facts at the end: is the forearm roll saturated, or never asked for?
+	var sk2: Skeleton3D = uke.skeleton
+	var la: Dictionary = LimbTurn.angles_of(uke.joints.specs["RightLowerArm"],
+		sk2.get_bone_global_pose(sk2.find_bone("RightUpperArm")).basis.orthonormalized(),
+		sk2.get_bone_global_pose(sk2.find_bone("RightLowerArm")).basis.orthonormalized())
+	print("ENDTWIST forearm flex=%+.1f abd=%+.1f twist=%+.1f" %
+		[rad_to_deg(la["flex"]), rad_to_deg(la["abd"]), rad_to_deg(la["twist"])])
+	var uv: Vector3 = end["ulnar"]; var pv: Vector3 = end["palmv"]; var fv: Vector3 = end["fingerv"]
+	var sh2: Vector3 = uke.bone_world_transform("RightUpperArm").origin
+	var el2: Vector3 = uke.bone_world_transform("RightLowerArm").origin
+	var wr2: Vector3 = uke.bone_world_transform("RightHand").origin
+	var elbow_ang := rad_to_deg((sh2 - el2).angle_to(wr2 - el2))
+	var bb: Basis = uke.global_transform.basis.orthonormalized()
+	var axis_want: Vector3 = (bb.inverse() * Vector3(0.0146, 0.4134, 0.9104)).normalized()
+	var axis_miss := rad_to_deg(fv.angle_to(axis_want))
+	var reach := (el2 - sh2).length() + (wr2 - el2).length()
+	print("ENDARM elbow_interior=%.1f deg (180 = straight) | finger-vs-point-axis=%.1f deg | sh-wrist %.3f of reach %.3f" % [elbow_ang, axis_miss, (wr2 - sh2).length(), reach])
+	print("ENDVECT ulnar=(%.3f,%.3f,%.3f) palm=(%.3f,%.3f,%.3f) finger=(%.3f,%.3f,%.3f)" %
+		[uv.x, uv.y, uv.z, pv.x, pv.y, pv.z, fv.x, fv.y, fv.z])
+	print("END t=%.2f plane_y=%.3f elbow_down=%+.3f palm_y=%+.3f ulnar_y=%+.3f" %
+		[end["t"], end["plane_y"], end["elbow_down"], end["palm_y"], end["ulnar_y"]])
+	print("DESCENT %d frames judged, %d broken (plane not vertical or elbow up)" % [desc_n, desc_bad])
+	var verdict := "PASS"
+	if palm_down or ulnar_not_down or desc_bad > 0:
+		verdict = "FAIL"
+		if palm_down:
+			print("  symptom: palm ends down (palm_y %.3f)" % end["palm_y"])
+		if ulnar_not_down:
+			print("  symptom: edge does not end down (ulnar_y %+.3f)" % end["ulnar_y"])
+		if desc_bad > 0:
+			print("  symptom: %d descent frames with cut not vertical or elbow up" % desc_bad)
+	print("VERDICT %s" % verdict)
+	quit(0)
+
+
+func settle(frames: int) -> void:
+	for _i in frames:
+		await process_frame

@@ -445,9 +445,12 @@ func _refit(m: Dictionary) -> void:
 
 
 ## The hand's world orientation for "point" (where the fingers point) and "palm" (which way the
-## palm faces), each [right, up, forward] in the figure's frame; either may be left out, and the
-## other is then kept as near as it can be to where it is now. Worked out from the rest pose,
-## where the fingers run from the wrist to the middle knuckle and the palm faces the body.
+## palm faces), each [right, up, forward] in the figure's frame; either may be left out. A palm
+## left out with a point asked keeps the rig-zero palm (the continuation at zero twist, ADR 0001),
+## not the current one — keeping the current one inherits the previous phase's forearm twist.
+## With neither asked, both stay as near as they can be to where they are now. Worked out from
+## the rest pose, where the fingers run from the wrist to the middle knuckle and the palm faces
+## the body.
 func _hand_basis(r: CharacterRig, side: String, m: Dictionary) -> Basis:
 	var sk := r.skeleton
 	var g := sk.global_transform
@@ -464,7 +467,17 @@ func _hand_basis(r: CharacterRig, side: String, m: Dictionary) -> Basis:
 	var rot_now: Basis = now * hand_rest.basis.orthonormalized().inverse()
 	var b := _flat_basis(r)
 	var f: Vector3 = (b * _local3(m["point"])).normalized() if m.has("point") else (rot_now * f0).normalized()
-	var pl: Vector3 = (b * _local3(m["palm"])).normalized() if m.has("palm") else (rot_now * p0).normalized()
+	var pl: Vector3
+	if m.has("palm"):
+		pl = (b * _local3(m["palm"])).normalized()
+	elif m.has("point"):
+		# No palm asked for: do NOT keep the current palm. Keeping it inherits the forearm's
+		# twist from the previous phase (the pronation that turns the elbow inward and ends the
+		# strike palm-down, maintainer's 2026-12-31 report); asking the rig-zero palm instead
+		# (ADR 0001's continuation at zero twist) makes the roll search unwind that twist.
+		pl = p0
+	else:
+		pl = (rot_now * p0).normalized()
 	if not m.has("point"):
 		# Keep the fingers as near as they are, square to the palm asked for.
 		f = (f - pl * f.dot(pl)).normalized()
@@ -523,7 +536,19 @@ func _arm(m: Dictionary) -> void:
 		limb.target.global_position = wrist
 	var mid := (shoulder + wrist) * 0.5
 	var away := elbow - mid
-	limb.pole.global_position = elbow + (away.normalized() if away.length() > 1e-5 else Vector3.DOWN) * 0.05
+	# A straight arm makes the radial pole degenerate: "away" runs along the chord, so the IK
+	# has no say over which way the elbow bows and the arm's plane is inherited from the
+	# previous pose (the non-anatomical elbow roll of 2026-12-31). Poll perpendicular to the
+	# chord, downward: the cut stays vertical and the elbow points down.
+	var pole_dir := away
+	if pole_dir.length() < 0.05 * la or pole_dir.normalized().dot((wrist - shoulder).normalized()) > 0.9:
+		pole_dir = Vector3.DOWN - (wrist - shoulder).normalized() * ((wrist - shoulder).normalized().dot(Vector3.DOWN))
+		if pole_dir.length() < 1e-4:
+			pole_dir = Vector3.DOWN
+		pole_dir = pole_dir.normalized()
+	else:
+		pole_dir = pole_dir.normalized()
+	limb.pole.global_position = elbow + pole_dir * 0.05
 	if m.has("curl"):
 		st.fingers(p[0], side, m["curl"])
 	if m.has("together"):
