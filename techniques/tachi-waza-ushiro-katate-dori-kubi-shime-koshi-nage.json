@@ -1,0 +1,55 @@
+{
+  "name": "Tachi Waza Ushiro Katate Dori Kubi Shime Koshi Nage",
+  "description": "Ushiro katate dori kubishime koshi nage, read from the clip 8iBTJK6po4s (window 3-8 s at 6 fps, short, two short repetitions). Uke chokes Tori from behind with his right forearm across the throat; Tori turns to face him, takes the choking wrist and the elbow, turns his back to Uke, sinks his hips under him and throws him backward over the hip; Uke lands on his back on the mat, Tori ends standing holding the wrist.",
+  "source": "clip 8iBTJK6po4s (YouTube), window 3-8 s read at 6 fps",
+  "camera": "Side",
+  "view": {"yaw": 25, "height": 1.7, "zoom": 1.0},
+  "phases": [
+    {"name": "Grepp", "ref": 3.6, "hold": 0.5, "do": [{"attack": "ushiro_kubishime"}]},
+    {"name": "Tenkan", "ref": 4.8, "transition": 0.5, "hold": 0.3, "do": [
+      {"release": "uke1"},
+      {"pivot": "tori", "foot": "Right", "deg": 170},
+      {"place": "tori", "of": "uke1", "at": [0.45, 0.2], "facing": 170},
+      {"hanmi": "tori", "front": "Left"},
+      {"grab": "tori.Right", "target": "uke1.RightLowerArm", "along": 0.85},
+      {"hand": "tori.Left", "to": "uke1.RightUpperArm", "along": 0.4, "offset": [0.05, 0.05, 0.0], "curl": 0.3},
+      {"look": "tori", "at": "uke1.RightHand"}
+    ]},
+    {"name": "Kuzushi", "ref": 5.9, "transition": 0.5, "hold": 0.2, "do": [
+      {"place": "tori", "of": "uke1", "at": [0.55, 0.1], "facing": 120},
+      {"bend": "uke1.Spine", "forward": 25},
+      {"bend": "uke1.Chest", "forward": 10},
+      {"lean": "uke1", "forward": 10},
+      {"refit": "tori"}
+    ]},
+    {"name": "Koshi", "ref": 6.6, "transition": 0.45, "hold": 0.15, "do": [
+      {"release": "tori"},
+      {"release": "uke1"},
+      {"pivot": "tori", "foot": "Right", "deg": -120},
+      {"place": "uke1", "of": "tori", "at": [0.35, 0.4], "facing": 180},
+      {"hanmi": "uke1", "front": "Right"},
+      {"hand": "tori.Right", "to": "uke1.RightLowerArm", "along": 0.85, "offset": [0.0, 0.02, 0.0]},
+      {"hand": "tori.Left", "to": "uke1.RightUpperArm", "along": 0.4, "offset": [0.0, 0.05, 0.0], "curl": 0.3},
+      {"bend": "tori.Spine", "forward": 30},
+      {"bend": "tori.Chest", "forward": 8},
+      {"bend": "uke1.Spine", "forward": 25},
+      {"lean": "uke1", "forward": 12}
+    ]},
+    {"name": "Kake", "ref": 7.1, "transition": 0.4, "hold": 0.0, "allow_short": true, "do": [
+      {"release": "uke1"},
+      {"move": "uke1", "by": [0.1, -0.35]},
+      {"ukemi": "uke1", "kind": "backward", "t": 0.5},
+      {"ground": "uke1"},
+      {"settle": 2}
+    ]},
+    {"name": "Zanshin", "ref": 7.6, "transition": 0.5, "hold": 1.0, "allow_short": true, "do": [
+      {"move": "uke1", "by": [0.0, -0.35]},
+      {"ukemi": "uke1", "kind": "backward", "t": 0.8},
+      {"ground": "uke1"},
+      {"settle": 3},
+      {"place": "tori", "of": "uke1", "at": [0.8, 0.3], "facing": 130},
+      {"stand": "tori"},
+      {"look": "tori", "at": "uke1"}
+    ]}
+  ]
+}

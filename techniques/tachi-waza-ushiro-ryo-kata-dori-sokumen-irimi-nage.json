@@ -1,0 +1,120 @@
+{
+  "name": "Tachi Waza Ushiro Ryokata Dori Sokumen Iriminage",
+  "description": "Ushiro ryotedori thrown with an irimi entry, read from the clip WJCFNnR5yCk (repetition 2-7.5 s, high overhead camera). Uke grabs both of Tori's wrists from behind. Tori turns to Uke's right, steps in (irimi), takes the wrists up and back; Uke is unbalanced backward and falls onto his back (ushiro ukemi). No pin: the window ends on the fall.",
+  "source": "clip WJCFNnR5yCk (YouTube), repetition 2.0-7.5 s read at 6 fps",
+  "camera": "Side",
+  "view": {
+    "yaw": 20,
+    "height": 3.0,
+    "zoom": 1.0
+  },
+  "phases": [
+    {
+      "name": "Prise",
+      "ref": 3.0,
+      "hold": 0.6,
+      "do": [
+        {
+          "attack": "ushiro_ryotedori"
+        }
+      ]
+    },
+    {
+      "name": "Tenkan",
+      "ref": 4.5,
+      "transition": 0.6,
+      "hold": 0.3,
+      "do": [
+        {
+          "release": "uke1"
+        },
+        {
+          "place": "tori",
+          "of": "uke1",
+          "at": [
+            0.55,
+            0.1
+          ],
+          "facing": 140
+        },
+        {
+          "hanmi": "tori",
+          "front": "Left"
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightLowerArm",
+          "along": 0.85,
+          "curl": 0.5
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.LeftLowerArm",
+          "along": 0.85,
+          "curl": 0.4
+        }
+      ]
+    },
+    {
+      "name": "Kuzushi",
+      "ref": 6.3,
+      "transition": 0.6,
+      "hold": 0.3,
+      "do": [
+        {
+          "move": "tori",
+          "by": [
+            0.0,
+            -0.1
+          ]
+        },
+        {
+          "lean": "uke1",
+          "forward": -15
+        },
+        {
+          "bend": "uke1.Spine",
+          "forward": -10
+        }
+      ]
+    },
+    {
+      "name": "Chute",
+      "ref": 7.2,
+      "transition": 0.5,
+      "hold": 0.3,
+      "do": [
+        {
+          "release": "tori"
+        },
+        {
+          "move": "uke1",
+          "by": [
+            0.0,
+            -0.3
+          ]
+        },
+        {
+          "ukemi": "uke1",
+          "kind": "backward",
+          "t": 0.75
+        },
+        {
+          "ground": "uke1"
+        }
+      ]
+    },
+    {
+      "name": "Finition",
+      "ref": 8.0,
+      "transition": 0.6,
+      "hold": 1.0,
+      "do": [
+        {
+          "look": "tori",
+          "at": "uke1"
+        }
+      ]
+    }
+  ]
+}

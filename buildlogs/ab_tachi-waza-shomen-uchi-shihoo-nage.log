@@ -1,0 +1,24 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+  attack shomenuchi: Uke refused []
+pose Tachi Waza Shomen-uchi Shihoo-nage Uchi: grips 0, worst grip error 0.000 m
+pose Tachi Waza Shomen-uchi Shihoo-nage Uke: grips 0, worst grip error 0.000 m
+    tori LeftHand passes through uke1 RightLowerArm (3.7 cm deep)
+pose Tachi Waza Shomen-uchi Shihoo-nage Toru: grips 1, worst grip error 0.000 m
+pose Tachi Waza Shomen-uchi Shihoo-nage Tenkan: grips 1, worst grip error 0.000 m
+    tori: RightFoot: ankle dorsiflexion 39°, past 35°
+    tori: LeftHand: wrist flexion 83°, past 75°; radial deviation 23°, past 20°
+pose Tachi Waza Shomen-uchi Shihoo-nage Kake: grips 1, worst grip error 0.029 m
+    uke1: RightUpperArm: shoulder extension 78°, past 60°; external rotation 91°, past 90°
+    uke1: RightLowerArm: elbow supination 173°, past 85°
+pose Tachi Waza Shomen-uchi Shihoo-nage Ukemi: grips 0, worst grip error 0.000 m
+    uke1: RightLowerArm: elbow supination 101°, past 85°
+pose Tachi Waza Shomen-uchi Shihoo-nage Osae: grips 0, worst grip error 0.000 m
+    uke1: RightLowerArm: elbow supination 101°, past 85°
+sequence: /tmp/abtest/tachi-waza-shomen-uchi-shihoo-nage/sequences/tachi_waza_shomen_uchi_shihoo_nage.json
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2641)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:169)

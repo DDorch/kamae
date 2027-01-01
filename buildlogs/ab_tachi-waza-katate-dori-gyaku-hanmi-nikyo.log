@@ -1,0 +1,18 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+  attack katatedori: Uke refused []
+pose Tachi Waza Katate Dori Gyaku Hanmi Nikyo Prise: grips 1, worst grip error 0.000 m
+pose Tachi Waza Katate Dori Gyaku Hanmi Nikyo Tenkan: grips 1, worst grip error 0.000 m
+    tori: LeftUpperArm: shoulder adduction 58°, past 45°
+pose Tachi Waza Katate Dori Gyaku Hanmi Nikyo Kuzushi: grips 1, worst grip error 0.006 m
+pose Tachi Waza Katate Dori Gyaku Hanmi Nikyo Chute: grips 0, worst grip error 0.000 m
+    uke1: RightLowerArm: elbow pronation 84°, past 80°
+pose Tachi Waza Katate Dori Gyaku Hanmi Nikyo Osae: grips 0, worst grip error 0.000 m
+    uke1: RightLowerArm: elbow pronation 84°, past 80°
+sequence: /tmp/abtest/tachi-waza-katate-dori-gyaku-hanmi-nikyo/sequences/tachi_waza_katate_dori_gyaku_hanmi_nikyo.json
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2641)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:169)

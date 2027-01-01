@@ -104,6 +104,11 @@ static func _limbs_clear(scene: PosingScene, director: GripDirector, strength: D
 			var limb: Limb = rig.limbs[key]
 			if director and director.grip_on_limb(rig.character_id, key) != null:
 				continue   # the grip owns this hand
+			if limb.target.has_meta("carry_local"):
+				# Carry owns this hand's relation to its forearm: the script authored the
+				# strike, and a cut landing on the crown is contact, not penetration to
+				# clear out. Clearing it here rotated the hand at the end of every cut.
+				continue
 			if not limb.is_arm and limb.mode == Limb.Mode.IK and limb.target.global_position.y < FOOT_DOWN and not limb.stepping:
 				continue   # a foot standing on the mat stays where it stands: pushed, it skates
 			var walls: Array = obstacles + _own_obstacles(rig, limb)

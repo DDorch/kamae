@@ -1,0 +1,6 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+character: /tmp/gallery-export/ukemi_face_down/uke1.glb 0
+motion: /tmp/gallery-export/ukemi_face_down/ukemi_face_down.motion.bin (91 frames, 1 figures, 52 bones, 0 moving)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2641)

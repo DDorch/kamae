@@ -132,6 +132,12 @@
           "ukemi": "uke1",
           "kind": "forward",
           "t": 0.35
+        },
+        {
+          "ground": "uke1"
+        },
+        {
+          "settle": 2
         }
       ]
     },
@@ -152,6 +158,12 @@
           "ukemi": "uke1",
           "kind": "forward",
           "t": 0.7
+        },
+        {
+          "ground": "uke1"
+        },
+        {
+          "settle": 2
         }
       ]
     },

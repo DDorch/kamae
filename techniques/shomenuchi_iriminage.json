@@ -185,6 +185,12 @@
           "t": 0.4
         },
         {
+          "ground": "uke1"
+        },
+        {
+          "settle": 2
+        },
+        {
           "hand": "tori.Right",
           "at": [
             0.15,
@@ -211,6 +217,12 @@
           "ukemi": "uke1",
           "kind": "backward",
           "t": 0.75
+        },
+        {
+          "ground": "uke1"
+        },
+        {
+          "settle": 2
         },
         {
           "hand": "tori.Right",

@@ -1,0 +1,64 @@
+{
+ "name": "Probe Ukemi",
+ "phases": [
+  {
+   "name": "Grip",
+   "do": [
+    {
+     "attack": "katatedori"
+    }
+   ]
+  },
+  {
+   "name": "Kneel",
+   "do": [
+    {
+     "kneel": "uke1",
+     "kind": "seiza"
+    },
+    {
+     "release": "tori"
+    }
+   ]
+  },
+  {
+   "name": "Fall",
+   "do": [
+    {
+     "ukemi": "uke1",
+     "kind": "prone",
+     "t": 1.0
+    }
+   ]
+  },
+  {
+   "name": "Hands",
+   "do": [
+    {
+     "hand": "uke1.Right",
+     "at": [
+      0.45,
+      -0.05,
+      0.15
+     ]
+    },
+    {
+     "hand": "uke1.Left",
+     "at": [
+      -0.25,
+      -0.05,
+      0.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Ground",
+   "do": [
+    {
+     "ground": "uke1"
+    }
+   ]
+  }
+ ]
+}

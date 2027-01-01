@@ -1,0 +1,17 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+  attack ushiro_ryokatadori: Uke refused []
+pose Tachi Waza Ushiro Ryokatadori Ikkyo Grepp: grips 2, worst grip error 0.000 m
+pose Tachi Waza Ushiro Ryokatadori Ikkyo Tenkan: grips 0, worst grip error 0.000 m
+    tori: LeftUpperArm: shoulder adduction 54°, past 45°
+pose Tachi Waza Ushiro Ryokatadori Ikkyo Kuzushi: grips 0, worst grip error 0.000 m
+pose Tachi Waza Ushiro Ryokatadori Ikkyo Ukemi: grips 0, worst grip error 0.000 m
+pose Tachi Waza Ushiro Ryokatadori Ikkyo Osae: grips 0, worst grip error 0.000 m
+    tori: RightLowerArm: elbow supination 142°, past 85°
+sequence: /tmp/abtest/tachi-waza-ushiro-ryo-kata-dori-ikkyo/sequences/tachi_waza_ushiro_ryokatadori_ikkyo.json
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2641)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:169)

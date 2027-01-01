@@ -1,0 +1,24 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+  attack chudan_tsuki: Uke refused []
+pose Tachi Waza Chudan Tsuki Soto Kaiten Nage Tsuki: grips 0, worst grip error 0.000 m
+pose Tachi Waza Chudan Tsuki Soto Kaiten Nage Irimi: grips 1, worst grip error 0.003 m
+    tori: RightHand: wrist extension 72°, past 66°
+    tori LeftFoot passes through uke1 RightFoot (3.9 cm deep)
+pose Tachi Waza Chudan Tsuki Soto Kaiten Nage Kaiten: grips 1, worst grip error 0.000 m
+    tori: LeftFoot: ankle toes out 32°, past 20°; inversion 43°, past 35°
+    tori: RightHand: wrist extension 121°, past 66°
+    uke1: RightHand: wrist extension 112°, past 54°; radial deviation 29°, past 20°
+pose Tachi Waza Chudan Tsuki Soto Kaiten Nage Chute: grips 0, worst grip error 0.000 m
+    tori: LeftFoot: ankle toes out 29°, past 20°; inversion 45°, past 35°
+    tori: LeftLowerArm: elbow pronation 175°, past 80°
+    tori: Spine passes through RightHand (6.6 cm deep)
+pose Tachi Waza Chudan Tsuki Soto Kaiten Nage Zanshin: grips 0, worst grip error 0.000 m
+    tori: LeftFoot: ankle toes out 39°, past 20°; inversion 40°, past 35°
+sequence: /tmp/kamae/techniques/build/tachi_waza_chudan_tsuki_soto_kaiten_nage/sequences/tachi_waza_chudan_tsuki_soto_kaiten_nage.json
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2641)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:169)

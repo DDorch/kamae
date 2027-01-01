@@ -1,0 +1,58 @@
+{
+  "name": "Tachi Waza Ushiro Ryote Dori Juji Garami",
+  "description": "Ushiro-ryote-dori juji-garami, read from the clip 9soFuC6ly0M (5.0-8.2 s, wide hall). Uke holds both of Tori's wrists from behind. Tori lifts the joined wrists, turns to the outside and steps in close under the grip; the grip comes off as Tori traps Uke's right arm across his own body and drops his weight, leading Uke bent over; Uke is taken down onto his back and the arm is locked across, juji-garami on the mat; Tori finishes kneeling at Uke's right side holding the wrist, the other hand pressing the upper arm.",
+  "source": "clip 9soFuC6ly0M (YouTube), window 5.0-8.2 s read at 6 fps (sans titre; quatre lancers, chutes au sol)",
+  "camera": "Side",
+  "view": { "yaw": 30, "height": 1.7, "zoom": 1.0 },
+  "phases": [
+    { "name": "Grepp", "ref": 5.4, "hold": 0.5, "do": [ { "attack": "ushiro_ryotedori" } ] },
+    {
+      "name": "Tenkan", "ref": 6.0, "transition": 0.6, "hold": 0.15,
+      "do": [
+        { "hand": "tori.Right", "at": [ 0.08, 0.1, 0.4 ] },
+        { "hand": "tori.Left", "at": [ -0.08, 0.1, 0.4 ] },
+        { "hanmi": "tori", "front": "Right", "width": 0.12 },
+        { "refit": "uke1" },
+        { "lean": "uke1", "forward": 6 }
+      ]
+    },
+    {
+      "name": "Irimi", "ref": 7.6, "transition": 0.5, "hold": 0.15,
+      "do": [
+        { "release": "uke1" },
+        { "hand": "uke1.Right", "at": [ 0.15, -0.05, 0.3 ] },
+        { "hand": "uke1.Left", "at": [ -0.15, -0.05, 0.3 ] },
+        { "place": "tori", "of": "uke1", "at": [ 0.6, 0.35 ], "facing": 140 },
+        { "bend": "uke1.Spine", "forward": 42 },
+        { "bend": "uke1.Chest", "forward": 15 },
+        { "hand": "tori.Right", "to": "uke1.RightLowerArm", "along": 0.85, "offset": [ 0.0, 0.05, 0.0 ], "curl": 0.5 },
+        { "hand": "tori.Left", "to": "uke1.RightUpperArm", "along": 0.5, "offset": [ 0.06, 0.14, 0.04 ], "curl": 0.3 },
+        { "look": "tori", "at": "uke1.RightLowerArm" }
+      ]
+    },
+    {
+      "name": "Ukemi", "ref": 8.0, "transition": 0.5, "hold": 0.1,
+      "do": [
+        { "move": "uke1", "by": [ 0.15, -0.3 ] },
+        { "ukemi": "uke1", "kind": "backward", "t": 0.4 },
+        { "ground": "uke1" },
+        { "settle": 2 },
+        { "hand": "tori.Right", "to": "uke1.RightLowerArm", "along": 0.9, "offset": [ 0.0, 0.04, 0.0 ], "curl": 0.5 },
+        { "hand": "tori.Left", "at": [ -0.15, -0.25, 0.3 ] }
+      ]
+    },
+    {
+      "name": "Juji Garami", "ref": 8.4, "transition": 0.6, "hold": 1.2,
+      "do": [
+        { "ukemi": "uke1", "kind": "backward", "t": 0.5 },
+        { "ground": "uke1" },
+        { "settle": 2 },
+        { "place": "tori", "of": "uke1.RightShoulder", "at": [ 0.6, -0.85 ], "facing": -45 },
+        { "kneel": "tori", "kind": "kiza" },
+        { "hand": "tori.Right", "to": "uke1.RightLowerArm", "along": 0.9, "offset": [ 0.06, 0.06, 0.0 ], "curl": 0.5 },
+        { "hand": "tori.Left", "to": "uke1.RightUpperArm", "along": 0.5, "offset": [ 0.06, 0.12, 0.0 ], "curl": 0.3 },
+        { "look": "tori", "at": "uke1.RightUpperArm" }
+      ]
+    }
+  ]
+}

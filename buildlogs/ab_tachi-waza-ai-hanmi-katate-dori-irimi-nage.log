@@ -1,0 +1,18 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+  attack aihanmi_katatedori: Uke refused []
+pose Tachi Waza Ai Hanmi Katate Dori Irimi Nage Prise: grips 1, worst grip error 0.000 m
+    uke1: RightHand: wrist rolled toward the little finger 51°, past 45°
+pose Tachi Waza Ai Hanmi Katate Dori Irimi Nage Tenkan: grips 1, worst grip error 0.000 m
+pose Tachi Waza Ai Hanmi Katate Dori Irimi Nage Kuzushi: grips 0, worst grip error 0.000 m
+    tori: LeftUpperArm: shoulder adduction 59°, past 33°
+pose Tachi Waza Ai Hanmi Katate Dori Irimi Nage Chute: grips 0, worst grip error 0.000 m
+    tori: LeftUpperArm: shoulder adduction 59°, past 33°
+pose Tachi Waza Ai Hanmi Katate Dori Irimi Nage Osae: grips 0, worst grip error 0.000 m
+sequence: /tmp/abtest/tachi-waza-ai-hanmi-katate-dori-irimi-nage/sequences/tachi_waza_ai_hanmi_katate_dori_irimi_nage.json
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2641)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:169)

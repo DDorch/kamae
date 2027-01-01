@@ -1,0 +1,167 @@
+{
+  "name": "Tachi Waza Kata Dori Yonkyo",
+  "description": "Kata dori yonkyo, read from the clip o-Lgertx9LE (repetition 4.8-13.8 s, side view in front of red curtains). Uke takes Tori's right wrist cross-hand. Tori steps in, raises the joined arm, then bends Uke forward and presses her right forearm with the yonkyo two-handed press (right thumb in, left hand over); Uke sinks and falls onto her back, Tori kneeling over her keeping the arm controlled.",
+  "source": "clip o-Lgertx9LE (YouTube), repetition 4.8-13.8 s read at 6 fps",
+  "camera": "Side",
+  "phases": [
+    {
+      "name": "Prise",
+      "ref": 7.0,
+      "hold": 0.5,
+      "do": [
+        {
+          "attack": "aihanmi_katatedori"
+        }
+      ]
+    },
+    {
+      "name": "Tenkan",
+      "ref": 8.9,
+      "transition": 0.6,
+      "hold": 0.3,
+      "do": [
+        {
+          "release": "uke1"
+        },
+        {
+          "place": "tori",
+          "of": "uke1",
+          "at": [
+            0.55,
+            0.0
+          ],
+          "facing": 100
+        },
+        {
+          "hanmi": "tori",
+          "front": "Left"
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightLowerArm",
+          "along": 0.85,
+          "curl": 0.4
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.RightShoulder",
+          "along": 0.4,
+          "curl": 0.2
+        }
+      ]
+    },
+    {
+      "name": "Kuzushi",
+      "ref": 9.8,
+      "transition": 0.6,
+      "hold": 0.3,
+      "do": [
+        {
+          "bend": "uke1.Spine",
+          "forward": 50
+        },
+        {
+          "bend": "uke1.Chest",
+          "forward": 15
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightLowerArm",
+          "along": 0.85,
+          "offset": [
+            0.0,
+            0.05,
+            0.0
+          ],
+          "curl": 0.4
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.RightShoulder",
+          "along": 0.4,
+          "curl": 0.2
+        }
+      ]
+    },
+    {
+      "name": "Chute",
+      "ref": 12.8,
+      "transition": 0.6,
+      "hold": 0.3,
+      "do": [
+        {
+          "arm_down": "tori.Right"
+        },
+        {
+          "release": "tori"
+        },
+        {
+          "move": "uke1",
+          "by": [
+            0.0,
+            -0.25
+          ]
+        },
+        {
+          "ukemi": "uke1",
+          "kind": "backward",
+          "t": 0.7
+        },
+        {
+          "ground": "uke1"
+        },
+        {
+          "look": "tori",
+          "at": "none"
+        }
+      ]
+    },
+    {
+      "name": "Osae",
+      "ref": 13.5,
+      "transition": 0.7,
+      "hold": 1.2,
+      "do": [
+        {
+          "place": "tori",
+          "of": "uke1.Head",
+          "at": [
+            0.5,
+            -0.5
+          ],
+          "facing": 150
+        },
+        {
+          "kneel": "tori",
+          "kind": "kiza"
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightLowerArm",
+          "along": 0.85,
+          "offset": [
+            0.0,
+            0.04,
+            0.0
+          ],
+          "curl": 0.5
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.RightUpperArm",
+          "along": 0.75,
+          "offset": [
+            0.0,
+            0.06,
+            0.05
+          ],
+          "curl": 0.2
+        },
+        {
+          "look": "tori",
+          "at": "uke1.RightLowerArm"
+        }
+      ]
+    }
+  ]
+}

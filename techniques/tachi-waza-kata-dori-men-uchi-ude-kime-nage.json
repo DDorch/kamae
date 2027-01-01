@@ -1,0 +1,238 @@
+{
+  "name": "Tachi Waza Kata Dori Men Uchi Ude Kime Nage",
+  "description": "Kata dori men uchi ending in ude-kime nage, read from the clip mD62_onL63s (omote, 5.0-9.8 s, side view; the clip also shows an ura ending in a forward roll, not modelled here). Uke takes Tori's right arm and raises his right hand to strike; Tori catches the wrist, turns to the outside and raises the held arm up and over like a wheel, spinning Uke around under it; Uke, off-balanced on the locked arm, is led onto his back and rolls on the mat; Tori stays standing, Uke comes up.",
+  "source": "clip mD62_onL63s (YouTube), omote 5.0-9.8 s read at 6 fps",
+  "camera": "Side",
+  "view": {
+    "yaw": 180,
+    "height": 1.7,
+    "zoom": 0.9
+  },
+  "phases": [
+    {
+      "name": "Prise",
+      "ref": 5.2,
+      "hold": 0.4,
+      "do": [
+        {
+          "attack": "katadori_menuchi"
+        }
+      ]
+    },
+    {
+      "name": "Tenkan",
+      "ref": 6.3,
+      "transition": 0.5,
+      "hold": 0.1,
+      "do": [
+        {
+          "release": "uke1"
+        },
+        {
+          "place": "tori",
+          "of": "uke1",
+          "at": [
+            0.5,
+            0.12
+          ],
+          "facing": 170
+        },
+        {
+          "hanmi": "tori",
+          "front": "Left"
+        },
+        {
+          "hand": "tori.Right",
+          "at": [
+            0.05,
+            0.3,
+            0.25
+          ]
+        },
+        {
+          "grab": "tori.Right",
+          "target": "uke1.RightLowerArm",
+          "along": 0.85
+        },
+        {
+          "hand": "tori.Left",
+          "at": [
+            -0.1,
+            -0.4,
+            0.1
+          ]
+        },
+        {
+          "bend": "uke1.Spine",
+          "forward": 10
+        },
+        {"look": "tori", "at": "uke1.RightHand"}
+      ]
+    },
+    {
+      "name": "Kaiten",
+      "ref": 7.3,
+      "transition": 0.5,
+      "hold": 0.1,
+      "do": [
+        {
+          "pivot": "tori",
+          "foot": "Right",
+          "deg": 160
+        },
+        {
+          "hand": "tori.Right",
+          "at": [
+            0.05,
+            0.4,
+            0.2
+          ]
+        },
+        {
+          "refit": "tori.Right"
+        },
+        {
+          "bend": "uke1.Spine",
+          "forward": 12
+        }
+      ]
+    },
+    {
+      "name": "Kuzushi",
+      "ref": 9.0,
+      "transition": 0.4,
+      "hold": 0.1,
+      "do": [
+        {
+          "release": "uke1"
+        },
+        {
+          "release": "tori"
+        },
+        {
+          "place": "tori",
+          "of": "uke1",
+          "at": [
+            -0.55,
+            0.25
+          ],
+          "facing": 170
+        },
+        {
+          "hanmi": "tori",
+          "front": "Right"
+        },
+        {
+          "bend": "uke1.Spine",
+          "forward": 12
+        },
+        {
+          "lean": "uke1",
+          "forward": -8
+        }
+      ]
+    },
+    {
+      "name": "Chute",
+      "ref": 9.5,
+      "transition": 0.4,
+      "hold": 0.0,
+      "do": [
+        {
+          "move": "uke1",
+          "by": [
+            0.0,
+            -0.2
+          ]
+        },
+        {
+          "ukemi": "uke1",
+          "kind": "backward",
+          "t": 0.4
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.45,
+            0.0,
+            0.15
+          ]
+        },
+        {
+          "hand": "uke1.Left",
+          "at": [
+            -0.25,
+            0.0,
+            0.15
+          ]
+        },
+        {
+          "ground": "uke1"
+        },
+        {
+          "settle": 2
+        }
+      ]
+    },
+    {
+      "name": "Roulade",
+      "ref": 9.8,
+      "transition": 0.45,
+      "hold": 0.0,
+      "do": [
+        {
+          "move": "uke1",
+          "by": [
+            0.0,
+            -0.3
+          ]
+        },
+        {
+          "ukemi": "uke1",
+          "kind": "backward",
+          "t": 0.75
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.45,
+            0.0,
+            0.15
+          ]
+        },
+        {
+          "hand": "uke1.Left",
+          "at": [
+            -0.25,
+            0.0,
+            0.15
+          ]
+        },
+        {
+          "ground": "uke1"
+        },
+        {
+          "settle": 2
+        }
+      ]
+    },
+    {
+      "name": "Finition",
+      "ref": 10.3,
+      "transition": 0.5,
+      "hold": 1.0,
+      "do": [
+        {
+          "stand": "uke1"
+        },
+        {
+          "stand": "tori"
+        },
+        {
+          "look": "tori",
+          "at": "uke1"
+        }
+      ]
+    }
+  ]
+}

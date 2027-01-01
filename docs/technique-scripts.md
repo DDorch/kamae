@@ -122,6 +122,7 @@ middleage_asian_male young_african_male young_caucasian_female middleage_asian_f
 | `{"hand": "uke1.Left", "at": [...], "point": [0, 1, -0.3], "palm": [0, 0, -1]}` | Also turns the hand: `point` is where the fingers point, `palm` which way the palm faces, both `[right, up, forward]` in the figure's frame (either may be left out). A hand someone grips turns with its grip following: kotegaeshi turns Uke's hand palm-toward-himself, fingers up. |
 | `{"hand": "tori.Left", "to": "uke1.Head", "offset": [0, 0, 0.12]}` | Puts a hand at a place on someone (atemi to the face, a hand on a shoulder, an elbow), offset in *their* frame; `along` moves along the bone. `curl` closes the fingers. |
 | `{"elbow": "tori.Right", "toward": [right, up, forward]}` | Steers the elbow (the IK pole), from the shoulder. |
+| `{"arm": "uke1.Right", "elev": 45, "out": 0, "elbow": 60, "palm": [-1,0,0], "point": [0,1,0.15]}` | Poses the whole arm: `elev` raises the upper arm above the horizontal (degrees), `out` abducts sideways, `elbow` flexes the elbow (0 straight, 155 folded); `palm`/`point`/`curl` orient the hand as in `hand`. The wrist target is worked out by FK so the IK chain realizes the asked angles. |
 | `{"arm_down": "uke1.Left"}` | The arm hangs at the side. |
 | `{"grab": "tori.Left", "target": "uke1.RightLowerArm", "along": 0.6}` | The hand takes and wraps that bone, from the side its own forearm can reach with a straight wrist; it stays on as both bodies move. `curl`, `skews` (degrees the fingers may run across the bone), `from` (`[right, up, forward]` approach in the target's frame) optional. Wrist grips: `LowerArm` ~0.85 or `Hand`; elbow control: `UpperArm` ~0.8 or `LowerArm` ~0.1; collar: `UpperChest`/`Neck`. |
 | `{"refit": "uke1.Left"}` | Takes a held grip again where the hand now is, the wrap and finger angle chosen afresh. Use it after the held arm turns (a tenkan, a raise, a wrist turned over): a grip keeps the wrap it was taken with, so otherwise the gripping wrist bends through the whole turn. |
@@ -191,3 +192,35 @@ reference). It changes nothing.
 8. A technique is never anatomically perfect on the first try. A wrist or shoulder a few degrees
    past range is drawn at its range (`JointLimits`), so the picture is still possible; a body
    *through* another body is worth fixing.
+
+## The arm verb, sign and field table
+
+`{"arm": "<figure>.<Side>", ...}` poses one arm from its shoulder, IK under the hood.
+
+| field | meaning |
+| --- | --- |
+| `elev` | upper arm elevation above horizontal, deg (0 horizontal, 90 up) |
+| `out` | abduction; for the right arm positive brings the wrist towards the struck head centreline (measured, see engine-notes) |
+| `elbow` | elbow flexion, 0 straight .. 155 folded |
+| `to` + `offset` | optional exact wrist target: bone of anyone + offset in that figure's frame; wins over the angle chain |
+| `palm` / `point` | hand orientation in the figure frame; `point` along the forearm keeps the wrist unbroken |
+| `together` | straight fingers held joined (knuckles adducted by rest gap) |
+| `curl` | finger flexion 0..1 (the only finger API; do not use for "closed" hands, see together) |
+
+Iterating a pose: build headless (`MOTION=0 FLOOR=0 SMOOTH=0 tools/build_technique.gd`) and
+print realised bone positions (angles, wrist vs target bone) until the numbers agree; render
+stills only for the final eye check. A render loop is 2-4 min, a headless build ~40 s.
+
+## Aiki-do contract for strikes (shomenuchi and friends)
+
+- The wrist stays in line with the forearm: `point` equals the forearm direction
+  ([sin(out)cos(elev), sin(elev), cos(out)cos(elev)]), never a separate direction that
+  would break the wrist.
+- The humerus orientation is chosen so the elbow flexion is a purely vertical movement
+  (hinge on the figure's right side, small flexion).
+- Never pin the wrist (`to`/`offset`) to place a strike on a head: pinning bends the elbow
+  to compensate for a wrong ma-ai and breaks the wrist. The straight arm plus the step
+  weight must place the hand; the probe (`probe` key, PASS/FAIL) verifies the contact.
+- `align_wrist`: the hand's orientation is rebuilt from the *realised* forearm (after
+  settle), because anatomically the forearm's rotation drives the hand; orienting the hand
+  from the built chain twists the wrist against what the IK realised.

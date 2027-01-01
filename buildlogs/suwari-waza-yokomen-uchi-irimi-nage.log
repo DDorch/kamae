@@ -1,0 +1,20 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+pose Suwari Waza Yokomen Uchi Irimi Nage Prise: grips 0, worst grip error 0.000 m
+pose Suwari Waza Yokomen Uchi Irimi Nage Entree: grips 1, worst grip error 0.000 m
+pose Suwari Waza Yokomen Uchi Irimi Nage Kuzushi: grips 1, worst grip error 0.000 m
+pose Suwari Waza Yokomen Uchi Irimi Nage Chute: grips 0, worst grip error 0.000 m
+    uke1: RightUpperArm: shoulder extension 108°, past 60°; adduction 43°, past 10°
+pose Suwari Waza Yokomen Uchi Irimi Nage Finition: grips 0, worst grip error 0.000 m
+    uke1: RightUpperArm: shoulder extension 108°, past 60°; adduction 43°, past 10°
+    tori LeftLowerArm passes through uke1 RightLowerArm (4.5 cm deep)
+    tori LeftLowerArm passes through uke1 RightHand (5.1 cm deep)
+    tori LeftHand passes through uke1 RightLowerArm (6.1 cm deep)
+    tori LeftHand passes through uke1 RightHand (5.1 cm deep)
+sequence: /tmp/kamae/techniques/build/suwari_waza_yokomen_uchi_irimi_nage/sequences/suwari_waza_yokomen_uchi_irimi_nage.json
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2641)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:169)

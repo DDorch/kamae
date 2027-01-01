@@ -1,0 +1,72 @@
+{
+  "name": "Tachi Waza Ushiro Ryote Dori Ude Kime Nage",
+  "description": "Ushiro-ryote-dori ude-kime nage, read from the clip -9BBs1F9B1o (window 3-12 s, side view, title 'Tachi waza Ushiro ryote dori Ude kime nage'). Uke holds both of Tori's wrists from behind; Tori turns in front of Uke, folds Uke's right gripping arm up over his own elbow (ude-kime) and raises it overhead; Uke is bent back against the locked arm, led down and thrown backward; Uke falls with his legs sweeping up and lands on the mat; Tori stands in zanshin.",
+  "source": "clip -9BBs1F9B1o (YouTube), window 3-12 s read at 6 fps",
+  "camera": "Side",
+  "phases": [
+    {
+      "name": "Prise",
+      "ref": 5.0,
+      "hold": 0.4,
+      "do": [
+        {"attack": "ushiro_ryotedori"}
+      ]
+    },
+    {
+      "name": "Tenkan",
+      "ref": 6.5,
+      "transition": 0.6,
+      "hold": 0.2,
+      "do": [
+        {"place": "tori", "of": "uke1", "at": [0.45, 0.1], "facing": 180},
+        {"hanmi": "tori", "front": "Left"},
+        {"refit": "uke1"},
+        {"bend": "uke1.Spine", "forward": 18}
+      ]
+    },
+    {
+      "name": "Kime",
+      "ref": 9.0,
+      "transition": 0.6,
+      "hold": 0.2,
+      "do": [
+        {"hand": "uke1.Right", "at": [0.2, 0.5, 0.1], "point": [0.0, 1.0, 0.2]},
+        {"hand": "uke1.Left", "at": [0.05, 0.45, 0.15]},
+        {"lean": "uke1", "forward": 15},
+        {"bend": "uke1.Chest", "forward": -8}
+      ]
+    },
+    {
+      "name": "Chute",
+      "ref": 11.4,
+      "transition": 0.5,
+      "hold": 0.0,
+      "allow_short": true,
+      "do": [
+        {"release": "uke1"},
+        {"move": "uke1", "by": [0.0, -0.25]},
+        {"ukemi": "uke1", "kind": "backward", "t": 0.4},
+        {"ground": "uke1"},
+        {"settle": 2}
+      ]
+    },
+    {
+      "name": "Zanshin",
+      "ref": 11.9,
+      "transition": 0.5,
+      "hold": 1.0,
+      "allow_short": true,
+      "do": [
+        {"move": "uke1", "by": [0.0, -0.3]},
+        {"ukemi": "uke1", "kind": "backward", "t": 0.7},
+        {"ground": "uke1"},
+        {"settle": 2},
+        {"release": "tori"},
+        {"hanmi": "tori", "front": "Right"},
+        {"hand": "tori.Right", "at": [0.1, -0.3, 0.35]},
+        {"arm_down": "tori.Left"},
+        {"look": "tori", "at": "uke1"}
+      ]
+    }
+  ]
+}

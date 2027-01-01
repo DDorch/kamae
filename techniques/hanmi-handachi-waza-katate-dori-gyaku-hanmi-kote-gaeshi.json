@@ -1,0 +1,177 @@
+{
+  "name": "Hanmi Handachi Waza Katate-dori Gyaku-hanmi Kote-gaeshi",
+  "description": "Hanmi handachi (half-kneeling) katate-dori ending in kote-gaeshi, read from the clip gCO1popi3kU (repetition 1, 3.0-7.5 s, side view; repetition 2, 9.6-10.9 s). Tori starts in seiza; Uke stands facing him and offers his right arm; Tori takes Uke's right wrist across his body with his left hand (handshake grip) and supports the forearm with his right. Tori rises from the seiza, turns his body and leads Uke's hand in a circle at hip height, turning the wrist outward (palm toward Uke, fingers up); Uke, off-balanced on the twisted wrist, folds down onto his knees; Tori stands over him holding the wrist extended in control.",
+  "source": "clip gCO1popi3kU (YouTube), repetition 1 3.0-7.5 s and repetition 2 9.6-10.9 s read at 6 fps",
+  "camera": "Side",
+  "view": {
+    "yaw": 30,
+    "height": 1.7,
+    "zoom": 1.0
+  },
+  "phases": [
+    {
+      "name": "Grepp",
+      "hold": 0.4,
+      "ref": 4.8,
+      "do": [
+        {
+          "place": "tori",
+          "at": [
+            0,
+            0
+          ],
+          "yaw": 0
+        },
+        {
+          "kneel": "tori",
+          "kind": "seiza"
+        },
+        {
+          "place": "uke1",
+          "of": "tori",
+          "at": [
+            0,
+            0.62
+          ],
+          "facing": 180
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.05,
+            -0.16,
+            0.4
+          ]
+        },
+        {
+          "hand": "tori.Right",
+          "at": [
+            0.05,
+            -0.35,
+            0.15
+          ]
+        },
+        {
+          "grab": "tori.Left",
+          "target": "uke1.RightLowerArm",
+          "along": 0.85
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightLowerArm",
+          "along": 0.5,
+          "offset": [
+            0,
+            -0.06,
+            0.04
+          ],
+          "curl": 0.4
+        }
+      ]
+    },
+    {
+      "name": "Tenkan",
+      "transition": 0.6,
+      "hold": 0.1,
+      "ref": 6.3,
+      "do": [
+        {
+          "stand": "tori"
+        },
+        {
+          "bend": "uke1.Spine",
+          "forward": 10
+        },
+        {
+          "refit": "tori.Left"
+        }
+      ]
+    },
+    {
+      "name": "Kote",
+      "transition": 0.5,
+      "hold": 0.1,
+      "ref": 6.8,
+      "do": [
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.12,
+            -0.1,
+            0.45
+          ],
+          "point": [
+            0,
+            1,
+            -0.2
+          ],
+          "palm": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "refit": "tori.Left"
+        },
+        {
+          "bend": "uke1.Spine",
+          "forward": 16
+        },
+        {
+          "lean": "uke1",
+          "forward": 10
+        }
+      ]
+    },
+    {
+      "name": "Kiza",
+      "transition": 0.5,
+      "hold": 0.3,
+      "ref": 7.4,
+      "do": [
+        {
+          "kneel": "uke1",
+          "kind": "kiza"
+        },
+        {
+          "straighten": "uke1.Spine"
+        },
+        {
+          "hand": "tori.Left",
+          "at": [
+            0.1,
+            -0.25,
+            0.42
+          ]
+        },
+        {
+          "refit": "tori.Left"
+        }
+      ]
+    },
+    {
+      "name": "Osae",
+      "transition": 0.6,
+      "hold": 1.2,
+      "do": [
+        {
+          "hand": "tori.Right",
+          "at": [
+            -0.1,
+            -0.3,
+            0.35
+          ]
+        },
+        {
+          "bend": "tori.Chest",
+          "forward": 8
+        },
+        {
+          "look": "tori",
+          "at": "uke1.RightLowerArm"
+        }
+      ]
+    }
+  ]
+}

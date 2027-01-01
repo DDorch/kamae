@@ -1,0 +1,253 @@
+{
+  "name": "Hanmi Handachi Waza Ushiro Ryo Kata Dori Kokyu Nage",
+  "description": "Uke kneels in seiza; Tori stands in hanmi in front of him and takes both of Uke's wrists (the cartouche titles the technique ushiro ryokata dori; in the repetitions shown Tori closes from the front to take the wrists). Tori lifts the joined wrists high so Uke's weight rises onto his knees and his back arches, then pulls them down and back: Uke falls backward and rolls (ushiro ukemi) out of the throw. He comes up of the roll to kneeling while Tori stands in hanmi watching over him.",
+  "source": "clip pLs0ndYRDvY (YouTube), window 3-11 s read at 6 fps",
+  "camera": "Side",
+  "phases": [
+    {
+      "name": "Grepp",
+      "ref": 4.9,
+      "hold": 0.5,
+      "do": [
+        {
+          "place": "tori",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "yaw": 0
+        },
+        {
+          "place": "uke1",
+          "of": "tori",
+          "at": [
+            0.0,
+            0.72
+          ],
+          "facing": 180
+        },
+        {
+          "kneel": "uke1",
+          "kind": "seiza"
+        },
+        {
+          "hanmi": "tori",
+          "front": "Left",
+          "depth": 0.3
+        },
+        {
+          "bend": "tori.Spine",
+          "forward": 25
+        },
+        {
+          "bend": "tori.Chest",
+          "forward": 12
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.06,
+            0.15,
+            0.42
+          ]
+        },
+        {
+          "hand": "uke1.Left",
+          "at": [
+            -0.06,
+            0.12,
+            0.42
+          ]
+        },
+        {
+          "grab": "tori.Right",
+          "target": "uke1.RightLowerArm",
+          "along": 0.85
+        },
+        {
+          "grab": "tori.Left",
+          "target": "uke1.LeftLowerArm",
+          "along": 0.85
+        },
+        {
+          "look": "tori",
+          "at": "uke1.RightHand"
+        }
+      ]
+    },
+    {
+      "name": "Tenkan",
+      "ref": 6.0,
+      "transition": 0.6,
+      "hold": 0.3,
+      "do": [
+        {
+          "move": "tori",
+          "by": [
+            0.1,
+            0.05
+          ],
+          "turn": 15
+        },
+        {
+          "hanmi": "tori",
+          "front": "Left"
+        },
+        {
+          "hand": "tori.Right",
+          "at": [
+            0.15,
+            0.25,
+            0.35
+          ]
+        },
+        {
+          "refit": "tori.Right"
+        },
+        {
+          "hand": "tori.Left",
+          "at": [
+            -0.15,
+            0.2,
+            0.3
+          ]
+        },
+        {
+          "refit": "tori.Left"
+        },
+        {
+          "bend": "uke1.Spine",
+          "forward": -12
+        },
+        {
+          "look": "tori",
+          "at": "uke1.RightHand"
+        }
+      ]
+    },
+    {
+      "name": "Kake",
+      "ref": 9.9,
+      "transition": 0.5,
+      "hold": 0.1,
+      "do": [
+        {
+          "release": "tori"
+        },
+        {
+          "hand": "tori.Right",
+          "at": [
+            0.25,
+            0.15,
+            0.5
+          ]
+        },
+        {
+          "hand": "tori.Left",
+          "at": [
+            -0.15,
+            0.0,
+            0.35
+          ]
+        },
+        {
+          "place": "tori",
+          "of": "uke1",
+          "at": [
+            0.45,
+            0.3
+          ],
+          "facing": 170
+        },
+        {
+          "bend": "uke1.Spine",
+          "forward": -15
+        },
+        {
+          "move": "uke1",
+          "by": [
+            0.0,
+            -0.35
+          ]
+        },
+        {
+          "ukemi": "uke1",
+          "kind": "backward",
+          "t": 0.35
+        },
+        {
+          "look": "tori",
+          "at": "uke1"
+        }
+      ]
+    },
+    {
+      "name": "Ukemi",
+      "ref": 10.4,
+      "transition": 0.4,
+      "hold": 0.2,
+      "do": [
+        {
+          "move": "uke1",
+          "by": [
+            0.0,
+            -0.3
+          ]
+        },
+        {
+          "ukemi": "uke1",
+          "kind": "backward",
+          "t": 0.75
+        },
+        {
+          "ground": "uke1"
+        },
+        {
+          "settle": 2
+        },
+        {
+          "hand": "tori.Right",
+          "at": [
+            0.2,
+            0.0,
+            0.45
+          ]
+        },
+        {
+          "hand": "tori.Left",
+          "at": [
+            -0.1,
+            -0.3,
+            0.2
+          ]
+        },
+        {
+          "look": "tori",
+          "at": "uke1"
+        }
+      ]
+    },
+    {
+      "name": "Zanshin",
+      "ref": 10.8,
+      "transition": 0.6,
+      "hold": 1.0,
+      "do": [
+        {
+          "kneel": "uke1",
+          "kind": "seiza"
+        },
+        {
+          "hanmi": "tori",
+          "front": "Left",
+          "width": 0.24,
+          "drop": 0.04
+        },
+        {
+          "look": "tori",
+          "at": "uke1"
+        }
+      ]
+    }
+  ]
+}

@@ -80,6 +80,25 @@ func _process_modification_with_delta(_delta: float) -> void:
 	if carry is Basis:
 		# Lagrangian carry: the hand keeps its authored local relation to the forearm;
 		# the chain moves, the hand is carried. No world orientation to chase.
+		# The chain's free twist (elbow pronation) stays unowned by position-only IK, so
+		# any re-solve -- feet_on_floor, relax -- leaves it landed elsewhere. When the
+		# author froze a palm direction with the carry, the forearm itself is rolled here,
+		# every frame, towards it: the wrist joint stays untouched, the forearm's own
+		# rotation drives the hand, as anatomy has it.
+		var palm_meta: Variant = target.get_meta("carry_palm", null)
+		if palm_meta is Vector3:
+			var g0 := sk.global_transform
+			var hand_i := _bone
+			var side_pre: String = "Right" if bone_name.begins_with("Right") else "Left"
+			var rest_hand_o: Vector3 = (g0 * sk.get_bone_global_rest(hand_i)).origin
+			var f0: Vector3 = (g0 * sk.get_bone_global_rest(sk.find_bone(side_pre + "MiddleProximal")).origin - rest_hand_o).normalized()
+			var across: Vector3 = g0 * sk.get_bone_global_rest(sk.find_bone(side_pre + "IndexProximal")).origin - g0 * sk.get_bone_global_rest(sk.find_bone(side_pre + "LittleProximal")).origin
+			var p0: Vector3 = f0.cross(across).normalized()
+			var cur_p: Vector3 = (g0 * sk.get_bone_global_pose(hand_i)).basis * p0
+			var fore_axis0: Vector3 = (sk.get_bone_global_pose(hand_i).origin - sk.get_bone_global_pose(_middle).origin).normalized()
+			var ang_p := atan2(cur_p.cross(palm_meta as Vector3).dot(fore_axis0), cur_p.dot(palm_meta as Vector3))
+			if absf(ang_p) > 1e-4:
+				LimbTurn.set_world_basis(sk, _middle, Basis(fore_axis0, ang_p) * sk.get_bone_global_pose(_middle).basis.orthonormalized())
 		var midb := sk.get_bone_global_pose(_middle).basis.orthonormalized() if _middle >= 0 else Basis.IDENTITY
 		wanted = midb * (carry as Basis)
 	else:

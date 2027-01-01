@@ -144,7 +144,10 @@ func set_orient_weight(w: float) -> void:
 
 func set_orient_to_target(enabled: bool) -> void:
 	orient_to_target = enabled
-	hand_orient.enabled = enabled and mode == Mode.IK
+	# A carry-owned hand runs HandOrient even with the orient flag off: the carry
+	# short-circuits the world search, so the IK never chases an orientation, while the
+	# carry and the forearm's palm owner keep running every frame.
+	hand_orient.enabled = (enabled or target.has_meta("carry_local")) and mode == Mode.IK
 
 
 func chain_length() -> float:

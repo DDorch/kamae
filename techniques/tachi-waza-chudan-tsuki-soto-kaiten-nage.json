@@ -1,0 +1,254 @@
+{
+  "name": "Tachi Waza Chudan Tsuki Soto Kaiten Nage",
+  "description": "Read from the clip 1EwkZtNvO4w (window 21.0-24.0 s, 6 fps). Uke thrusts chudan tsuki; Tori irimi to the outside of the punching arm takes the wrist and twists it outward (soto-kaiten), leading Uke bent over; Uke is laid face down on the mat (chute ventrale); Tori stands at his right side controlling the arm.",
+  "source": "clip 1EwkZtNvO4w (YouTube), window 21.0-24.0 s read at 6 fps; technique uncertain (shihonage?)",
+  "camera": "Side",
+  "view": {
+    "yaw": 30,
+    "height": 2.3,
+    "zoom": 1.1
+  },
+  "phases": [
+    {
+      "name": "Tsuki",
+      "ref": 21.3,
+      "hold": 0.4,
+      "do": [
+        {
+          "attack": "chudan_tsuki"
+        }
+      ]
+    },
+    {
+      "name": "Irimi",
+      "ref": 22.1,
+      "transition": 0.5,
+      "hold": 0.1,
+      "do": [
+        {
+          "place": "tori",
+          "of": "uke1",
+          "at": [
+            0.6,
+            0.4
+          ],
+          "facing": 15
+        },
+        {
+          "hanmi": "tori",
+          "front": "Right",
+          "width": 0.12
+        },
+        {
+          "grab": "tori.Right",
+          "target": "uke1.RightLowerArm",
+          "along": 0.7,
+          "curl": 0.6
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.RightLowerArm",
+          "along": 0.1,
+          "offset": [
+            0.0,
+            0.05,
+            0.04
+          ]
+        },
+        {
+          "arm_down": "uke1.Left"
+        }
+      ]
+    },
+    {
+      "name": "Kaiten",
+      "ref": 22.8,
+      "transition": 0.5,
+      "hold": 0.1,
+      "do": [
+        {
+          "place": "tori",
+          "of": "uke1",
+          "at": [
+            0.5,
+            0.45
+          ],
+          "facing": 125
+        },
+        {
+          "hanmi": "tori",
+          "front": "Right"
+        },
+        {
+          "refit": "uke1"
+        },
+        {
+          "bend": "uke1.Spine",
+          "forward": 45
+        },
+        {
+          "bend": "uke1.Chest",
+          "forward": 20
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.25,
+            -0.25,
+            0.3
+          ],
+          "point": [
+            0.3,
+            0.8,
+            -0.3
+          ],
+          "palm": [
+            0.4,
+            0.6,
+            0.0
+          ]
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightLowerArm",
+          "along": 0.85,
+          "offset": [
+            0.0,
+            -0.05,
+            0.0
+          ]
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.RightLowerArm",
+          "along": 0.05,
+          "offset": [
+            0.0,
+            0.06,
+            0.04
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chute",
+      "ref": 23.2,
+      "transition": 0.5,
+      "hold": 0.1,
+      "do": [
+        {
+          "release": "tori"
+        },
+        {
+          "move": "uke1",
+          "by": [
+            0.1,
+            -0.15
+          ]
+        },
+        {
+          "ukemi": "uke1",
+          "kind": "prone",
+          "t": 1.0
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.5,
+            0.0,
+            0.25
+          ]
+        },
+        {
+          "hand": "uke1.Left",
+          "at": [
+            -0.2,
+            0.0,
+            0.2
+          ]
+        },
+        {
+          "bend": "uke1.RightLowerLeg",
+          "forward": 10
+        },
+        {
+          "bend": "uke1.LeftLowerLeg",
+          "forward": 10
+        },
+        {
+          "ground": "uke1"
+        },
+        {
+          "settle": 2
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightLowerArm",
+          "along": 0.9,
+          "offset": [
+            0.0,
+            0.08,
+            0.0
+          ]
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.RightUpperArm",
+          "along": 0.85,
+          "offset": [
+            0.0,
+            0.08,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zanshin",
+      "ref": 23.7,
+      "transition": 0.6,
+      "hold": 1.2,
+      "do": [
+        {
+          "place": "tori",
+          "of": "uke1.RightShoulder",
+          "at": [
+            0.5,
+            -0.55
+          ],
+          "facing": -45
+        },
+        {
+          "bend": "tori.Chest",
+          "forward": 15
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightLowerArm",
+          "along": 0.9,
+          "offset": [
+            0.0,
+            0.08,
+            0.0
+          ],
+          "curl": 0.4
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.RightUpperArm",
+          "along": 0.85,
+          "offset": [
+            0.0,
+            0.08,
+            0.0
+          ],
+          "curl": 0.3
+        },
+        {
+          "look": "tori",
+          "at": "uke1.RightUpperArm"
+        }
+      ]
+    }
+  ]
+}

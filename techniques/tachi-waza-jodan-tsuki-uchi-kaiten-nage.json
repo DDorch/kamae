@@ -1,0 +1,280 @@
+{
+  "name": "Tachi Waza Jodan Tsuki Uchi Kaiten Nage",
+  "description": "Read from the clip Jw2xm8v-euo (window 4.0-15.0 s, 6 fps; cartouche « Tachi waza Jodan tsuki Uchi kaiten nage », omote then ura). Uke thrusts jodan tsuki with the right; Tori irimi to the outside of the punching arm takes the right wrist with the right hand and the elbow with the left, turns (uchi-kaiten) and leads Uke bent over forward; Uke goes down into a forward roll; Tori kneels at his right side in control.",
+  "source": "clip Jw2xm8v-euo (YouTube), window 4.0-15.0 s read at 6 fps; technique per cartouche (jodan tsuki uchi kaiten nage)",
+  "camera": "Side",
+  "view": {
+    "yaw": 30,
+    "height": 2.3,
+    "zoom": 1.1
+  },
+  "phases": [
+    {
+      "name": "Tsuki",
+      "ref": 4.2,
+      "hold": 0.4,
+      "do": [
+        {
+          "attack": "jodan_tsuki"
+        }
+      ]
+    },
+    {
+      "name": "Irimi",
+      "ref": 5.0,
+      "transition": 0.5,
+      "hold": 0.1,
+      "do": [
+        {
+          "place": "tori",
+          "of": "uke1",
+          "at": [
+            0.6,
+            0.4
+          ],
+          "facing": 15
+        },
+        {
+          "hanmi": "tori",
+          "front": "Right",
+          "width": 0.12
+        },
+        {
+          "grab": "tori.Right",
+          "target": "uke1.RightLowerArm",
+          "along": 0.7,
+          "curl": 0.6
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.RightLowerArm",
+          "along": 0.1,
+          "offset": [
+            0.0,
+            0.05,
+            0.04
+          ]
+        },
+        {
+          "arm_down": "uke1.Left"
+        }
+      ]
+    },
+    {
+      "name": "Tenkan",
+      "ref": 5.9,
+      "transition": 0.5,
+      "hold": 0.1,
+      "do": [
+        {
+          "place": "tori",
+          "of": "uke1",
+          "at": [
+            0.5,
+            0.45
+          ],
+          "facing": 125
+        },
+        {
+          "hanmi": "tori",
+          "front": "Right"
+        },
+        {
+          "refit": "uke1"
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightLowerArm",
+          "along": 0.85,
+          "offset": [
+            0.0,
+            -0.05,
+            0.0
+          ]
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.RightLowerArm",
+          "along": 0.1,
+          "offset": [
+            0.0,
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "bend": "uke1.Spine",
+          "forward": 40
+        },
+        {
+          "bend": "uke1.Chest",
+          "forward": 20
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.2,
+            -0.3,
+            0.35
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kuzushi",
+      "ref": 6.5,
+      "transition": 0.5,
+      "hold": 0.1,
+      "do": [
+        {
+          "place": "tori",
+          "of": "uke1",
+          "at": [
+            0.7,
+            0.5
+          ],
+          "facing": 150
+        },
+        {
+          "hanmi": "tori",
+          "front": "Right"
+        },
+        {
+          "refit": "uke1"
+        },
+        {
+          "bend": "uke1.Spine",
+          "forward": 55
+        },
+        {
+          "bend": "uke1.Chest",
+          "forward": 25
+        },
+        {
+          "move": "uke1",
+          "by": [
+            0.1,
+            0.1
+          ]
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightLowerArm",
+          "along": 0.9,
+          "offset": [
+            0.0,
+            0.08,
+            0.0
+          ],
+          "curl": 0.2
+        },
+        {
+          "hand": "tori.Left",
+          "at": [
+            0.25,
+            -0.05,
+            0.3
+          ]
+        },
+        {
+          "bend": "tori.Chest",
+          "forward": 15
+        }
+      ]
+    },
+    {
+      "name": "Chute",
+      "ref": 7.0,
+      "transition": 0.5,
+      "hold": 0.1,
+      "do": [
+        {
+          "release": "tori"
+        },
+        {
+          "move": "uke1",
+          "by": [
+            0.1,
+            -0.2
+          ]
+        },
+        {
+          "ukemi": "uke1",
+          "kind": "forward",
+          "t": 0.75,
+          "lead": "Right"
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.5,
+            -0.05,
+            0.25
+          ]
+        },
+        {
+          "hand": "uke1.Left",
+          "at": [
+            -0.2,
+            -0.05,
+            0.2
+          ]
+        },
+        {
+          "ground": "uke1"
+        }
+      ]
+    },
+    {
+      "name": "Osae",
+      "ref": 13.5,
+      "transition": 0.6,
+      "hold": 1.2,
+      "do": [
+        {
+          "place": "tori",
+          "of": "uke1.RightShoulder",
+          "at": [
+            0.55,
+            -0.7
+          ],
+          "facing": -60
+        },
+        {
+          "kneel": "tori",
+          "kind": "kiza"
+        },
+        {
+          "bend": "tori.Chest",
+          "forward": 15
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightLowerArm",
+          "along": 0.9,
+          "offset": [
+            0.0,
+            0.07,
+            0.0
+          ],
+          "curl": 0.4
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.RightUpperArm",
+          "along": 0.85,
+          "offset": [
+            0.0,
+            0.07,
+            0.0
+          ],
+          "curl": 0.3
+        },
+        {
+          "look": "tori",
+          "at": "uke1.RightUpperArm"
+        }
+      ]
+    }
+  ]
+}

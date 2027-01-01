@@ -1,0 +1,248 @@
+{
+  "name": "Tachi Waza Katate Ryote Dori Ude Kime Nage",
+  "description": "Katate-ryote dori ude-kime nage (clip Ml52h_GKrqw, 'Tachi waza Katate ryote dori Ude kime nage', rep read at 6 fps, side view). Uke in white trousers takes Tori's right wrist with both hands; Tori steps in and turns, folding Uke's gripping arm up over his own elbow (ude-kime); he leads the locked arm down and back and Uke is thrown backward onto his back, rolling; Tori finishes kneeling over the fallen Uke holding the wrist.",
+  "source": "clip Ml52h_GKrqw (YouTube), title card 'Tachi waza Katate ryote dori Ude kime nage', 4.3-12.0 s read at 6 fps",
+  "camera": "Side",
+  "view": {
+    "yaw": 180,
+    "height": 1.7,
+    "zoom": 0.9
+  },
+  "characters": [
+    {
+      "id": "tori",
+      "name": "Tori",
+      "role": "Tori",
+      "gi": true,
+      "hakama": true
+    },
+    {
+      "id": "uke1",
+      "name": "Uke",
+      "role": "Uke",
+      "gi": true
+    }
+  ],
+  "phases": [
+    {
+      "name": "Prise",
+      "ref": 4.3,
+      "hold": 0.5,
+      "do": [
+        {
+          "attack": "morotedori"
+        }
+      ]
+    },
+    {
+      "name": "Kime",
+      "ref": 6.5,
+      "transition": 0.7,
+      "hold": 0.2,
+      "do": [
+        {
+          "release": "uke1"
+        },
+        {
+          "step": "tori.Right",
+          "to": "uke1.LeftFoot",
+          "offset": [
+            -0.2,
+            0.1
+          ],
+          "turn": -40,
+          "weight": 0.7
+        },
+        {
+          "pivot": "tori",
+          "foot": "Right",
+          "deg": 90
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.1,
+            0.5,
+            0.15
+          ],
+          "point": [
+            0.0,
+            1.0,
+            0.2
+          ]
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightLowerArm",
+          "along": 0.5,
+          "offset": [
+            0.0,
+            0.06,
+            0.0
+          ],
+          "curl": 0.2
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.RightLowerArm",
+          "along": 0.25,
+          "offset": [
+            0.0,
+            -0.04,
+            0.0
+          ],
+          "curl": 0.3
+        },
+        {
+          "bend": "uke1.Spine",
+          "forward": 4
+        },
+        {
+          "hand": "uke1.Left",
+          "at": [
+            0.15,
+            0.15,
+            0.3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kake",
+      "ref": 10.0,
+      "transition": 0.5,
+      "hold": 0.1,
+      "allow_short": true,
+      "do": [
+        {
+          "lean": "uke1",
+          "forward": -15
+        },
+        {
+          "move": "uke1",
+          "by": [
+            0.0,
+            -0.3
+          ]
+        },
+        {
+          "ukemi": "uke1",
+          "kind": "backward",
+          "t": 0.4
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.45,
+            0.0,
+            0.15
+          ]
+        },
+        {
+          "hand": "uke1.Left",
+          "at": [
+            -0.25,
+            0.0,
+            0.15
+          ]
+        },
+        {
+          "ground": "uke1"
+        },
+        {
+          "settle": 2
+        }
+      ]
+    },
+    {
+      "name": "Roulade",
+      "ref": 10.9,
+      "transition": 0.45,
+      "hold": 0.0,
+      "allow_short": true,
+      "do": [
+        {
+          "move": "uke1",
+          "by": [
+            0.0,
+            -0.5
+          ]
+        },
+        {
+          "ukemi": "uke1",
+          "kind": "backward",
+          "t": 0.8
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.45,
+            0.0,
+            0.15
+          ]
+        },
+        {
+          "hand": "uke1.Left",
+          "at": [
+            -0.25,
+            0.0,
+            0.15
+          ]
+        },
+        {
+          "ground": "uke1"
+        },
+        {
+          "settle": 2
+        }
+      ]
+    },
+    {
+      "name": "Zanshin",
+      "ref": 12.0,
+      "transition": 0.6,
+      "hold": 1.0,
+      "do": [
+        {
+          "place": "tori",
+          "of": "uke1.RightShoulder",
+          "at": [
+            0.5,
+            -0.6
+          ],
+          "facing": -45
+        },
+        {
+          "kneel": "tori",
+          "kind": "kiza"
+        },
+        {
+          "bend": "tori.Chest",
+          "forward": 15
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightHand",
+          "offset": [
+            0.0,
+            0.03,
+            0.0
+          ],
+          "curl": 0.6
+        },
+        {
+          "hand": "tori.Left",
+          "at": [
+            -0.05,
+            -0.4,
+            0.2
+          ]
+        },
+        {
+          "look": "tori",
+          "at": "uke1.RightHand"
+        }
+      ]
+    }
+  ]
+}

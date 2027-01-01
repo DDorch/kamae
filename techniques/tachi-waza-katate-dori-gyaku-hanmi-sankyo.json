@@ -1,0 +1,191 @@
+{
+  "name": "Tachi Waza Katate Dori Gyaku Hanmi Sankyo",
+  "description": "Gyaku hanmi katate dori ending in a ground pin, read from the clip 0fsYh9YRpX4 (repetition 15-21.5 s, side view). Uke takes Tori's right wrist from the front in mirrored hanmi. Tori turns to the outside, leads Uke down to his knees, Uke is laid face down and Tori kneels at his side pinning the right arm with both hands (sankyo / kote-gaeshi style immobilisation).",
+  "source": "clip 0fsYh9YRpX4 (YouTube), repetition 15.0-21.5 s read at 6 fps",
+  "camera": "Side",
+  "phases": [
+    {
+      "name": "Prise",
+      "ref": 16.3,
+      "hold": 0.5,
+      "do": [
+        {
+          "attack": "katatedori"
+        }
+      ]
+    },
+    {
+      "name": "Tenkan",
+      "ref": 17.5,
+      "transition": 0.6,
+      "hold": 0.3,
+      "do": [
+        {
+          "release": "uke1"
+        },
+        {
+          "place": "tori",
+          "of": "uke1",
+          "at": [
+            -0.5,
+            0.1
+          ],
+          "facing": 180
+        },
+        {
+          "hanmi": "tori",
+          "front": "Right"
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.LeftLowerArm",
+          "along": 0.85,
+          "curl": 0.5
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.LeftShoulder",
+          "along": 0.4,
+          "curl": 0.2
+        }
+      ]
+    },
+    {
+      "name": "Kuzushi",
+      "ref": 18.6,
+      "transition": 0.6,
+      "hold": 0.3,
+      "do": [
+        {
+          "kneel": "uke1",
+          "kind": "kiza"
+        },
+        {
+          "bend": "uke1.Spine",
+          "forward": 30
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.LeftLowerArm",
+          "along": 0.85,
+          "offset": [
+            0.0,
+            0.04,
+            0.0
+          ],
+          "curl": 0.5
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.LeftShoulder",
+          "along": 0.4,
+          "curl": 0.2
+        }
+      ]
+    },
+    {
+      "name": "Chute",
+      "ref": 20.0,
+      "transition": 0.5,
+      "hold": 0.3,
+      "do": [
+        {
+          "arm_down": "tori.Left"
+        },
+        {
+          "release": "tori"
+        },
+        {
+          "ukemi": "uke1",
+          "kind": "prone",
+          "t": 1.0
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.45,
+            0.0,
+            0.15
+          ]
+        },
+        {
+          "hand": "uke1.Left",
+          "at": [
+            -0.25,
+            0.0,
+            0.15
+          ]
+        },
+        {
+          "bend": "uke1.RightLowerLeg",
+          "forward": 10
+        },
+        {
+          "bend": "uke1.LeftLowerLeg",
+          "forward": 10
+        },
+        {
+          "ground": "uke1"
+        },
+        {
+          "settle": 2
+        },
+        {
+          "look": "tori",
+          "at": "none"
+        }
+      ]
+    },
+    {
+      "name": "Osae",
+      "ref": 21.0,
+      "transition": 0.7,
+      "hold": 1.2,
+      "do": [
+        {
+          "place": "tori",
+          "of": "uke1.LeftShoulder",
+          "at": [
+            -0.45,
+            -0.7
+          ],
+          "facing": 45
+        },
+        {
+          "kneel": "tori",
+          "kind": "kiza"
+        },
+        {
+          "bend": "tori.Chest",
+          "forward": 10
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.LeftLowerArm",
+          "along": 0.9,
+          "offset": [
+            0.0,
+            0.04,
+            0.0
+          ],
+          "curl": 0.5
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.LeftUpperArm",
+          "along": 0.85,
+          "offset": [
+            0.0,
+            0.05,
+            0.0
+          ],
+          "curl": 0.3
+        },
+        {
+          "look": "tori",
+          "at": "uke1.LeftUpperArm"
+        }
+      ]
+    }
+  ]
+}

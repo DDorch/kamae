@@ -1,0 +1,178 @@
+{
+  "name": "Tachi Waza Katate-dori Gyaku-hanmi Aiki-otoshi",
+  "description": "Gyaku-hanmi katatedori aiki-otoshi (labelled 'kokyu nage' in the clip uEEV-ZzoWgo, 60-66.5 s, 6 fps). Uke's raised right arm is taken at the wrist, Tori steps onto the outside, bends Uke forward over his controlling arm, then drops his breath and weight; Uke is led down and falls backward onto his back with his legs sweeping up; Tori stays standing, looking down at Uke.",
+  "source": "clip uEEV-ZzoWgo (Howcast Aiki Otoshi), repetition 60.0-66.5 s read at 6 fps",
+  "camera": "Side",
+  "phases": [
+    {
+      "name": "Prise",
+      "ref": 60.5,
+      "hold": 0.4,
+      "do": [
+        {
+          "attack": "katatedori"
+        }
+      ]
+    },
+    {
+      "name": "Tenkan",
+      "ref": 61.5,
+      "transition": 0.6,
+      "hold": 0.3,
+      "do": [
+        {
+          "place": "tori",
+          "of": "uke1",
+          "at": [
+            -0.78,
+            0.3
+          ],
+          "facing": 175
+        },
+        {
+          "refit": "uke1.Left"
+        },
+        {
+          "hanmi": "tori",
+          "front": "Right"
+        },
+        {
+          "hand": "tori.Right",
+          "at": [
+            -0.12,
+            0.4,
+            0.15
+          ],
+          "point": [
+            0,
+            1,
+            0.2
+          ]
+        },
+        {
+          "hand": "tori.Left",
+          "at": [
+            -0.35,
+            0.15,
+            0.05
+          ]
+        },
+        {
+          "look": "tori",
+          "at": "uke1.LeftHand"
+        }
+      ]
+    },
+    {
+      "name": "Kuzushi",
+      "ref": 62.5,
+      "transition": 0.6,
+      "hold": 0.3,
+      "do": [
+        {
+          "release": "uke1"
+        },
+        {
+          "bend": "uke1.Spine",
+          "forward": 50
+        },
+        {
+          "bend": "uke1.Chest",
+          "forward": 25
+        },
+        {
+          "move": "uke1",
+          "by": [
+            -0.1,
+            -0.3
+          ]
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.LeftLowerArm",
+          "along": 0.95,
+          "offset": [
+            0.0,
+            0.15,
+            0.0
+          ],
+          "curl": 0.1
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.LeftUpperArm",
+          "along": 0.5,
+          "offset": [
+            0.0,
+            0.15,
+            0.0
+          ],
+          "curl": 0.1
+        },
+        {
+          "look": "tori",
+          "at": "uke1.LeftLowerArm"
+        }
+      ]
+    },
+    {
+      "name": "Chute",
+      "ref": 63.5,
+      "transition": 0.5,
+      "hold": 0.2,
+      "do": [
+        {
+          "move": "uke1",
+          "by": [
+            -0.1,
+            -0.2
+          ]
+        },
+        {
+          "ukemi": "uke1",
+          "kind": "backward",
+          "t": 0.8,
+          "lead": "Left"
+        },
+        {
+          "ground": "uke1"
+        },
+        {
+          "look": "tori",
+          "at": "none"
+        }
+      ]
+    },
+    {
+      "name": "Finition",
+      "ref": 64.8,
+      "transition": 0.5,
+      "hold": 1.0,
+      "do": [
+        {
+          "straighten": "tori"
+        },
+        {
+          "hand": "tori.Left",
+          "at": [
+            -0.05,
+            -0.45,
+            0.08
+          ]
+        },
+        {
+          "hand": "tori.Right",
+          "at": [
+            0.05,
+            -0.45,
+            0.08
+          ]
+        },
+        {
+          "look": "tori",
+          "at": "uke1.Chest"
+        }
+      ]
+    }
+  ]
+}

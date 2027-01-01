@@ -1,0 +1,174 @@
+{
+  "name": "Tachi Waza Ryote Dori Tenshi Nage",
+  "description": "Read from clip shSIhWoPm6c, window 5-12.7 s at 6 fps (omote / ura, same shape twice). Uke takes both of Tori's wrists from the front; Tori lifts the joined wrists high over his own head, steps in close under the arms (irimi) and turns his body (tenchi/tenkan) so Uke is on his toes, bent back over Tori's arm; Tori then drops Uke: Uke falls backward and rolls (ushiro ukemi) across the mat, Tori stands over him in a low hanmi.",
+  "source": "clip shSIhWoPm6c (YouTube), window 5-12.7 s read at 6 fps",
+  "camera": "Side",
+  "view": {
+    "yaw": 15,
+    "height": 1.8,
+    "zoom": 1.0
+  },
+  "phases": [
+    {
+      "name": "Prise",
+      "ref": 5.4,
+      "hold": 0.5,
+      "do": [
+        {
+          "attack": "ryotedori"
+        }
+      ]
+    },
+    {
+      "name": "Tenkan",
+      "ref": 6.2,
+      "transition": 0.6,
+      "hold": 0.3,
+      "do": [
+        {
+          "hand": "tori.Right",
+          "at": [
+            0.05,
+            0.38,
+            0.32
+          ]
+        },
+        {
+          "hand": "tori.Left",
+          "at": [
+            -0.2,
+            0.3,
+            0.25
+          ]
+        },
+        {
+          "refit": "uke1"
+        },
+        {
+          "lean": "uke1",
+          "forward": -6
+        },
+        {
+          "step": "tori.Right",
+          "to": "uke1.LeftFoot",
+          "offset": [
+            -0.22,
+            -0.02
+          ],
+          "weight": 0.75
+        },
+        {
+          "lean": "uke1",
+          "forward": -14
+        },
+        {
+          "bend": "uke1.Chest",
+          "forward": -10
+        },
+        {
+          "refit": "uke1"
+        }
+      ]
+    },
+    {
+      "name": "Kuzushi",
+      "ref": 7.0,
+      "transition": 0.5,
+      "hold": 0.2,
+      "do": [
+        {
+          "move": "tori",
+          "by": [
+            0.05,
+            -0.1
+          ],
+          "turn": -25
+        },
+        {
+          "lean": "uke1",
+          "forward": -16
+        },
+        {
+          "bend": "uke1.Spine",
+          "forward": -8
+        }
+      ]
+    },
+    {
+      "name": "Ukemi",
+      "ref": 7.8,
+      "transition": 0.5,
+      "hold": 0.4,
+      "do": [
+        {
+          "release": "uke1"
+        },
+        {
+          "move": "uke1",
+          "by": [
+            0.25,
+            -0.4
+          ]
+        },
+        {
+          "ukemi": "uke1",
+          "kind": "backward",
+          "t": 0.75
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.45,
+            0.0,
+            0.15
+          ]
+        },
+        {
+          "hand": "uke1.Left",
+          "at": [
+            -0.25,
+            0.0,
+            0.15
+          ]
+        },
+        {
+          "ground": "uke1"
+        },
+        {
+          "settle": 2
+        },
+        {
+          "look": "tori",
+          "at": "none"
+        }
+      ]
+    },
+    {
+      "name": "Finition",
+      "ref": 9.0,
+      "transition": 0.7,
+      "hold": 1.2,
+      "do": [
+        {
+          "hanmi": "tori",
+          "front": "Right"
+        },
+        {
+          "hand": "tori.Right",
+          "at": [
+            0.05,
+            -0.3,
+            0.42
+          ]
+        },
+        {
+          "arm_down": "tori.Left"
+        },
+        {
+          "look": "tori",
+          "at": "uke1"
+        }
+      ]
+    }
+  ]
+}

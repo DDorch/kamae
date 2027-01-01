@@ -493,6 +493,16 @@ func _hand_basis(r: CharacterRig, side: String, m: Dictionary) -> Dictionary:
 ## lengths read from the rest pose) so the IK chain realizes the asked elevation and flexion
 ## instead of the hand sliding to its own reachable corner; the arm stays in IK so
 ## TwistFollow, HandOrient and grips keep working as they do for "hand".
+## The rest-palm normal of a hand bone, the same convention align_wrist solves with.
+func _rest_palm_axis(r: CharacterRig, side: String) -> Vector3:
+	var sk := r.skeleton
+	var g := sk.global_transform
+	var rest_hand := g * sk.get_bone_global_rest(sk.find_bone(side + "Hand"))
+	var f0 := (g * sk.get_bone_global_rest(sk.find_bone(side + "MiddleProximal")).origin - rest_hand.origin).normalized()
+	var across := g * sk.get_bone_global_rest(sk.find_bone(side + "IndexProximal")).origin - g * sk.get_bone_global_rest(sk.find_bone(side + "LittleProximal")).origin
+	return f0.cross(across).normalized()
+
+
 func _arm(m: Dictionary) -> void:
 	var p := _part(m["arm"])
 	var r := _rig(p[0])
@@ -555,14 +565,21 @@ func _arm(m: Dictionary) -> void:
 		var want_r: Basis = Basis(Vector3.UP, deg_to_rad(float(m["roll"]))) * c_now
 		limb.target.global_transform = Transform3D(want_r, wrist)
 		limb.target.set_meta("carry_local", f_now.inverse() * want_r)
+		# The palm direction the forearm must keep owning for the whole strike: HandOrient
+		# rolls the forearm towards it every frame, so no re-solve can leave the chain's
+		# free twist landed elsewhere.
+		var p_now: Vector3 = r.bone_world_transform(side + "Hand").basis * _rest_palm_axis(r, side)
+		limb.target.set_meta("carry_palm", p_now.normalized())
 		limb.set_orient_to_target(true)
 		limb.twist.enabled = false
 	else:
+		# A carry-owned limb keeps its authored hand-forearm relation for the whole
+		# strike: HandOrient stays on so the carry and the forearm's palm owner run every
+		# frame (the carry short-circuits the world search, so no IK orientation is chased);
+		# TwistFollow stays off because it would re-express the forearm and drag the
+		# tranchant off the cut plane.
 		limb.set_orient_to_target(false)
 		limb.target.global_position = wrist
-		# A limb the carry owns keeps its authored hand-forearm relation for the whole
-		# strike; TwistFollow re-expressing the forearm here would roll the hand about
-		# the forearm axis and drag the tranchant off the cut plane.
 		limb.twist.enabled = limb.mode == Limb.Mode.IK and not limb.target.has_meta("carry_local")
 	var mid := (shoulder + wrist) * 0.5
 	var away := elbow - mid
@@ -571,22 +588,24 @@ func _arm(m: Dictionary) -> void:
 	# previous pose (the non-anatomical elbow roll of 2026-12-31). Poll perpendicular to the
 	# chord, downward: the cut stays vertical and the elbow points down.
 	var pole_dir := away
-	if pole_dir.length() < 0.05 * la or pole_dir.normalized().dot((wrist - shoulder).normalized()) > 0.9:
+	var carried: bool = limb.target.has_meta("carry_local")
+	if carried:
+		# A carry-owned limb's elbow bows in the cut plane, far and strong: the plane pin
+		# owns the chain's free twist for the whole strike, so the hand continues the
+		# forearm with a neutral wrist and no key has to articulate anything.
+		var chord := (wrist - shoulder).normalized()
+		pole_dir = Vector3.DOWN - chord * chord.dot(Vector3.DOWN)
+		if pole_dir.length() < 1e-4:
+			pole_dir = Vector3.DOWN
+		pole_dir = pole_dir.normalized()
+	elif pole_dir.length() < 0.05 * la or pole_dir.normalized().dot((wrist - shoulder).normalized()) > 0.9:
 		pole_dir = Vector3.DOWN - (wrist - shoulder).normalized() * ((wrist - shoulder).normalized().dot(Vector3.DOWN))
 		if pole_dir.length() < 1e-4:
 			pole_dir = Vector3.DOWN
 		pole_dir = pole_dir.normalized()
 	else:
 		pole_dir = pole_dir.normalized()
-	# A carry-owned limb bows its elbow in the cut plane: a lateral pole component, the
-	# hanmi's bow, becomes during extension a twist of the hand about the forearm axis
-	# (the tranchant leaving the plane, the hand "désaxée"). Project it out.
-	if limb.target.has_meta("carry_local"):
-		var lat := (b * Vector3(1.0, 0.0, 0.0)).normalized()
-		var pp := pole_dir - lat * pole_dir.dot(lat)
-		if pp.length() > 1e-4:
-			pole_dir = pp.normalized()
-	limb.pole.global_position = elbow + pole_dir * 0.05
+	limb.pole.global_position = elbow + pole_dir * (la * 0.8 if carried else 0.05)
 	if m.has("curl"):
 		st.fingers(p[0], side, m["curl"])
 	if m.has("together"):
@@ -612,7 +631,10 @@ func _arm(m: Dictionary) -> void:
 		var tgt: Vector3 = _flat_basis(r) * _local3(m.get("palm", [-1.0, 0.0, 0.0]))
 		var ang := atan2(cur.cross(tgt).dot(axis), cur.dot(tgt))
 		LimbTurn.set_world_basis(sk, sk.find_bone(side + "LowerArm"), Basis(axis, ang) * r.bone_world_transform(side + "LowerArm").basis)
-		await st.settle(2)
+		# No settle after the turn: the rotation lives on the forearm bone, the wrist joint
+		# is untouched, and a settle here lets the solve pull the turn halfway back (the
+		# 2027-01-01 wrist adduction at the end of the frappe). The hand continues the
+		# forearm; nothing articulates the wrist.
 		var el4: Vector3 = r.bone_world_transform(side + "LowerArm").origin
 		var wr4: Vector3 = r.bone_world_transform(side + "Hand").origin
 		var fh: Vector3 = (r.bone_world_transform(side + "MiddleProximal").origin - wr4).normalized()

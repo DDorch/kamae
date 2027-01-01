@@ -1,0 +1,313 @@
+{
+  "name": "Suwari Waza Yokomen Uchi Kokyu Nage",
+  "description": "Suwari-waza yokomen-uchi kokyu-nage, read from the clip NMDxSu2voBQ (cartouche 'Suwari waza Yokomen uchi Kokyu nage', reps 5-10 s, wide side view). Both kneel seiza facing each other; Uke cuts at the side of Tori's head with a yokomen-uchi from the right; Tori catches the striking wrist with his left hand and folds the arm with his right, turns in beside Uke (tenkan) and drops his breath; Uke is led off balance and rolls backward away from Tori; both return to seiza.",
+  "source": "clip NMDxSu2voBQ (YouTube), cartouche title, technique 5-10 s read at 6 fps",
+  "camera": "Side",
+  "view": {
+    "yaw": 20,
+    "height": 1.7,
+    "zoom": 0.9
+  },
+  "characters": [
+    {
+      "id": "tori",
+      "name": "Tori",
+      "role": "Tori",
+      "gi": true,
+      "hakama": true
+    },
+    {
+      "id": "uke1",
+      "name": "Uke",
+      "role": "Uke",
+      "gi": true,
+      "hakama": true
+    }
+  ],
+  "phases": [
+    {
+      "name": "Uchi",
+      "ref": 5.0,
+      "hold": 0.4,
+      "do": [
+        {
+          "place": "tori",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "yaw": 0
+        },
+        {
+          "place": "uke1",
+          "of": "tori",
+          "at": [
+            0.0,
+            1.0
+          ],
+          "facing": 180
+        },
+        {
+          "kneel": "tori",
+          "kind": "seiza"
+        },
+        {
+          "kneel": "uke1",
+          "kind": "seiza"
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.35,
+            0.3,
+            0.05
+          ],
+          "point": [
+            0.5,
+            0.4,
+            0.6
+          ]
+        },
+        {
+          "hand": "tori.Left",
+          "at": [
+            0.1,
+            -0.25,
+            0.3
+          ]
+        },
+        {
+          "hand": "tori.Right",
+          "at": [
+            -0.1,
+            -0.25,
+            0.3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tsukami",
+      "ref": 6.0,
+      "transition": 0.5,
+      "hold": 0.2,
+      "do": [
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.3,
+            0.15,
+            0.25
+          ]
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.RightLowerArm",
+          "along": 0.9,
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightUpperArm",
+          "along": 0.7,
+          "offset": [
+            0.05,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "look": "tori",
+          "at": "uke1.RightHand"
+        }
+      ]
+    },
+    {
+      "name": "Tenkan",
+      "ref": 6.7,
+      "transition": 0.6,
+      "hold": 0.2,
+      "do": [
+        {
+          "place": "tori",
+          "of": "uke1",
+          "at": [
+            0.62,
+            0.25
+          ],
+          "facing": 200
+        },
+        {
+          "kneel": "tori",
+          "kind": "kiza"
+        },
+        {
+          "bend": "tori.Spine",
+          "forward": 8
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.RightLowerArm",
+          "along": 0.9,
+          "offset": [
+            0.02,
+            -0.06,
+            0.04
+          ]
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightUpperArm",
+          "along": 0.7,
+          "offset": [
+            0.05,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.25,
+            -0.2,
+            0.35
+          ]
+        },
+        {
+          "bend": "uke1.Spine",
+          "forward": 25
+        },
+        {
+          "bend": "uke1.Chest",
+          "forward": 8
+        },
+        {
+          "look": "tori",
+          "at": "uke1.RightHand"
+        }
+      ]
+    },
+    {
+      "name": "Chute",
+      "ref": 7.3,
+      "transition": 0.5,
+      "hold": 0.0,
+      "allow_short": true,
+      "do": [
+        {
+          "release": "tori"
+        },
+        {
+          "move": "uke1",
+          "by": [
+            -0.1,
+            0.0
+          ]
+        },
+        {
+          "pivot": "uke1",
+          "foot": "Right",
+          "deg": 60
+        },
+        {
+          "ukemi": "uke1",
+          "kind": "backward",
+          "t": 0.8
+        },
+        {
+          "ground": "uke1"
+        },
+        {
+          "settle": 2
+        },
+        {
+          "look": "tori",
+          "at": "none"
+        }
+      ]
+    },
+    {
+      "name": "Zanshin",
+      "ref": 8.3,
+      "transition": 0.7,
+      "hold": 1.0,
+      "do": [
+        {
+          "straighten": "tori"
+        },
+        {
+          "straighten": "uke1"
+        },
+        {
+          "place": "tori",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "yaw": 0
+        },
+        {
+          "place": "uke1",
+          "of": "tori",
+          "at": [
+            0.0,
+            1.0
+          ],
+          "facing": 180
+        },
+        {
+          "kneel": "uke1",
+          "kind": "seiza"
+        },
+        {
+          "kneel": "tori",
+          "kind": "seiza"
+        },
+        {
+          "look": "tori",
+          "at": "uke1"
+        },
+        {
+          "look": "uke1",
+          "at": "tori"
+        },
+        {
+          "hand": "tori.Left",
+          "at": [
+            0.05,
+            -0.5,
+            0.08
+          ]
+        },
+        {
+          "hand": "tori.Right",
+          "at": [
+            -0.05,
+            -0.5,
+            0.08
+          ]
+        },
+        {
+          "hand": "uke1.Left",
+          "at": [
+            0.05,
+            -0.5,
+            0.08
+          ]
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            -0.05,
+            -0.5,
+            0.08
+          ]
+        }
+      ]
+    }
+  ]
+}

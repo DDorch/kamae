@@ -108,6 +108,7 @@ static func _figure(rig: CharacterRig, director: GripDirector) -> Dictionary:
 			# Put on its grip below (_grip_links), from this frame's figures.
 			mid = _ik_middle(root, end, limb.pole.global_position, l1, l2)
 		limbs[key] = {"limb": limb, "root_local": root - hips, "l1": l1, "l2": l2, "arm": limb.is_arm,
+			"carry": limb.target.has_meta("carry_local"),
 			"mid": {"p": mid, "w": W_JOINT}, "end": {"p": end, "w": W_FOOT_DOWN if down else W_END},
 			"mid0": mid, "end0": end, "down": down, "gripping": gripping, "ik": limb.mode == Limb.Mode.IK,
 			"names": [limb.root_bone, limb.middle_bone, limb.end_bone]}
@@ -245,6 +246,15 @@ static func _grip(g: Dictionary) -> void:
 
 
 ## Every capsule of a figure as [end a (point or fixed), end b, radius, name], for contact.
+static func _carry_caps(f: Dictionary) -> Dictionary:
+	var out := {}
+	for key: String in f["limbs"]:
+		if f["limbs"][key].get("carry", false):
+			for nm: String in f["limbs"][key]["names"]:
+				out[nm] = true
+	return out
+
+
 static func _capsules(f: Dictionary) -> Array:
 	var out := []
 	var hips: Dictionary = f["hips"]
@@ -310,9 +320,15 @@ static func _along(a: Vector3, b: Vector3, p: Vector3) -> float:
 static func _contact(f1: Dictionary, f2: Dictionary) -> void:
 	var c1 := _capsules(f1)
 	var c2 := _capsules(f2)
+	f1["carry_caps"] = _carry_caps(f1)
+	f2["carry_caps"] = _carry_caps(f2)
 	for x: Array in c1:
 		for y: Array in c2:
 			if _held(f1, x[3], f2, y[3]) or _held(f2, y[3], f1, x[3]):
+				continue
+			# A carry-owned hand's strike is authored: a cut landing on the crown is
+			# contact, not penetration. The head capsule must not push it off the target.
+			if x[3] in f1["carry_caps"] or y[3] in f2["carry_caps"]:
 				continue
 			_push_apart(x, y, ALLOW_PARTNER)
 

@@ -1,0 +1,7 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+character: /tmp/gallery-export/tachi_waza_katate_dori_gyaku_hanmi_sankyo/tori.glb 0
+character: /tmp/gallery-export/tachi_waza_katate_dori_gyaku_hanmi_sankyo/uke1.glb 0
+motion: /tmp/gallery-export/tachi_waza_katate_dori_gyaku_hanmi_sankyo/tachi_waza_katate_dori_gyaku_hanmi_sankyo.motion.bin (151 frames, 2 figures, 52 bones, 0 moving)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2641)

@@ -1,0 +1,214 @@
+{
+  "name": "Suwari Waza Yokomen Uchi Ikkyo",
+  "description": "Both kneel in seiza. Uke cuts down at Tori's head with a yokomen-uchi from the right. Tori meets the striking arm with the left hand, turns to the outside of it (tenkan), takes the arm across, Uke is bent forward and led down face first to the mat; Tori follows into seiza beside him and pins the wrist (ikkyo osae). Uke then rises.",
+  "source": "clip 60Nuv5AhONc (YouTube), handheld camera, 9.0-15.5 s read at 6 fps",
+  "camera": "Side",
+  "phases": [
+    {
+      "name": "Uchi",
+      "ref": 9.5,
+      "hold": 0.5,
+      "do": [
+        {
+          "place": "tori",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "yaw": 0
+        },
+        {
+          "place": "uke1",
+          "of": "tori",
+          "at": [
+            0.0,
+            0.8
+          ],
+          "facing": 180
+        },
+        {
+          "kneel": "tori",
+          "kind": "seiza"
+        },
+        {
+          "kneel": "uke1",
+          "kind": "seiza"
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.35,
+            0.3,
+            0.05
+          ]
+        },
+        {
+          "hand": "tori.Left",
+          "at": [
+            0.1,
+            -0.25,
+            0.3
+          ]
+        },
+        {
+          "hand": "tori.Right",
+          "at": [
+            -0.1,
+            -0.25,
+            0.3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tenkan",
+      "ref": 10.5,
+      "transition": 0.6,
+      "hold": 0.3,
+      "do": [
+        {
+          "hand": "uke1.Right",
+          "at": [
+            -0.1,
+            -0.35,
+            0.25
+          ]
+        },
+        {
+          "place": "tori",
+          "of": "uke1",
+          "at": [
+            0.58,
+            0.2
+          ],
+          "facing": 210
+        },
+        {
+          "kneel": "tori",
+          "kind": "seiza"
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.RightLowerArm",
+          "along": 0.85,
+          "curl": 0.4
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightUpperArm",
+          "along": 0.3,
+          "curl": 0.3
+        },
+        {
+          "bend": "uke1.Spine",
+          "forward": 30
+        },
+        {
+          "bend": "uke1.Chest",
+          "forward": 10
+        },
+        {
+          "look": "tori",
+          "at": "uke1.RightHand"
+        }
+      ]
+    },
+    {
+      "name": "Chute",
+      "ref": 11.8,
+      "transition": 0.7,
+      "hold": 0.3,
+      "do": [
+        {
+          "move": "uke1",
+          "by": [
+            -0.1,
+            -0.2
+          ]
+        },
+        {
+          "ukemi": "uke1",
+          "kind": "prone",
+          "t": 0.85
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.15,
+            -0.4,
+            0.2
+          ]
+        },
+        {
+          "ground": "uke1"
+        },
+        {
+          "place": "tori",
+          "of": "uke1.RightShoulder",
+          "at": [
+            0.45,
+            -0.55
+          ],
+          "facing": -80
+        },
+        {
+          "kneel": "tori",
+          "kind": "seiza"
+        },
+        {
+          "look": "tori",
+          "at": "none"
+        }
+      ]
+    },
+    {
+      "name": "Osae",
+      "ref": 13.2,
+      "transition": 0.6,
+      "hold": 1.0,
+      "do": [
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightLowerArm",
+          "along": 0.9,
+          "offset": [
+            0.0,
+            0.06,
+            0.0
+          ],
+          "curl": 0.5,
+          "point": [
+            0,
+            -0.4,
+            1
+          ],
+          "palm": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.RightUpperArm",
+          "along": 0.6,
+          "offset": [
+            0.0,
+            0.1,
+            0.0
+          ],
+          "curl": 0.3,
+          "point": [
+            0,
+            -0.5,
+            0.85
+          ]
+        },
+        {
+          "look": "tori",
+          "at": "uke1.RightUpperArm"
+        }
+      ]
+    }
+  ]
+}

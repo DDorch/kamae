@@ -130,13 +130,13 @@
         {
           "ukemi": "uke1",
           "kind": "prone",
-          "t": 0.5
+          "t": 1.0
         },
         {
           "hand": "uke1.Right",
           "at": [
             0.7,
-            -0.1,
+            0.0,
             0.12
           ]
         },
@@ -144,9 +144,23 @@
           "hand": "uke1.Left",
           "at": [
             -0.1,
-            -0.15,
+            0.0,
             0.3
           ]
+        },
+        {
+          "bend": "uke1.RightLowerLeg",
+          "forward": 10
+        },
+        {
+          "bend": "uke1.LeftLowerLeg",
+          "forward": 10
+        },
+        {
+          "ground": "uke1"
+        },
+        {
+          "settle": 2
         },
         {
           "place": "tori",

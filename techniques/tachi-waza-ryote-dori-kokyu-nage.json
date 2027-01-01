@@ -1,0 +1,85 @@
+{
+  "name": "Tachi Waza Ryote Dori Kokyu Nage",
+  "description": "Ryote-dori kokyu-nage, read from the clip cf0uD0Ys3BU (window 4-11 s, side view, three repetitions). Uke takes both of Tori's wrists from the front; Tori extends the joined arms forward and up, steps in and turns, leading Uke around his left; then Tori lets go of the wrists and takes Uke's right wrist with both hands raised high, breaks Uke back and down; Uke falls backward onto his back, legs sweeping up, and rests on the mat; Tori stands in zanshin.",
+  "source": "clip cf0uD0Ys3BU (YouTube), window 4-11 s read at 6 fps",
+  "camera": "Side",
+  "phases": [
+    {
+      "name": "Grepp",
+      "ref": 5.0,
+      "hold": 0.4,
+      "do": [
+        {"attack": "ryotedori"}
+      ]
+    },
+    {
+      "name": "Irimi",
+      "ref": 7.0,
+      "transition": 0.6,
+      "hold": 0.2,
+      "do": [
+        {"place": "tori", "of": "uke1", "at": [0.6, 0.3], "facing": 160},
+        {"hanmi": "tori", "front": "Left"},
+        {"refit": "uke1"},
+        {"elbow": "uke1.Left", "toward": [-0.2, 0.0, -0.1]},
+        {"lean": "uke1", "forward": -6}
+      ]
+    },
+    {
+      "name": "Kuzushi",
+      "ref": 9.0,
+      "transition": 0.6,
+      "hold": 0.2,
+      "allow_short": true,
+      "do": [
+        {"release": "uke1"},
+        {"hand": "tori.Right", "to": "uke1.RightLowerArm", "along": 0.85, "offset": [0.0, 0.1, 0.0]},
+        {"hand": "tori.Left", "to": "uke1.RightHand", "along": 0.3, "offset": [0.0, 0.08, 0.0]},
+        {"bend": "uke1.Spine", "forward": 10},
+        {"lean": "uke1", "forward": -12},
+        {"move": "uke1", "by": [0.05, 0.1]}
+      ]
+    },
+    {
+      "name": "Chute",
+      "ref": 9.9,
+      "transition": 0.45,
+      "hold": 0.0,
+      "allow_short": true,
+      "do": [
+        {"move": "uke1", "by": [0.0, -0.3]},
+        {"ukemi": "uke1", "kind": "backward", "t": 0.4},
+        {"ground": "uke1"},
+        {"settle": 2}
+      ]
+    },
+    {
+      "name": "Zanshin",
+      "ref": 10.6,
+      "transition": 0.5,
+      "hold": 1.0,
+      "allow_short": true,
+      "do": [
+        {"move": "uke1", "by": [0.05, -0.35]},
+        {"ukemi": "uke1", "kind": "backward", "t": 0.6},
+        {"ground": "uke1"},
+        {"settle": 2},
+        {"release": "tori"},
+        {"hanmi": "tori", "front": "Right"},
+        {"hand": "tori.Right", "at": [0.1, -0.3, 0.35]},
+        {"arm_down": "tori.Left"},
+        {"look": "tori", "at": "uke1"}
+      ]
+    },
+    {
+      "name": "Finition",
+      "ref": 10.8,
+      "transition": 0.6,
+      "hold": 1.0,
+      "do": [
+        {"kneel": "uke1", "kind": "kiza"},
+        {"look": "tori", "at": "uke1"}
+      ]
+    }
+  ]
+}

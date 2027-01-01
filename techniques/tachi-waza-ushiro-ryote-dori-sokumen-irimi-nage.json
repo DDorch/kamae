@@ -1,0 +1,123 @@
+{
+ "name": "Tachi Waza Ushiro Ryote Dori Sokumen Irimi Nage",
+ "description": "Ushiro-ryote-dori sokumen irimi-nage, read from the clip it1tU6SI2Bg (23-27.5 s, green title cards, two demonstrations). Uke holds both of Tori's wrists from behind. Tori turns to Uke's right, steps in (irimi), takes the wrists up and back past Uke's shoulder; Uke is unbalanced backward, spins over Tori's arm and falls onto his back (ushiro ukemi). No pin: the window ends on the fall.",
+ "source": "clip it1tU6SI2Bg (YouTube), 23-27.5 s read at 6 fps (cartouches vertes « ushiro ryote dori sokumen irimi nage »)",
+ "camera": "Side",
+ "view": {
+  "yaw": 20,
+  "height": 2.0,
+  "zoom": 1.0
+ },
+ "phases": [
+  {
+   "name": "Prise",
+   "ref": 23.0,
+   "hold": 0.6,
+   "do": [
+    {
+     "attack": "ushiro_ryotedori"
+    }
+   ]
+  },
+  {
+   "name": "Tenkan",
+   "ref": 25.5,
+   "transition": 0.6,
+   "hold": 0.3,
+   "do": [
+    {
+     "release": "uke1"
+    },
+    {
+     "place": "tori",
+     "of": "uke1",
+     "at": [
+      0.55,
+      0.1
+     ],
+     "facing": 140
+    },
+    {
+     "hanmi": "tori",
+     "front": "Left"
+    },
+    {
+     "hand": "tori.Right",
+     "to": "uke1.RightLowerArm",
+     "along": 0.85,
+     "curl": 0.5
+    },
+    {
+     "hand": "tori.Left",
+     "to": "uke1.LeftLowerArm",
+     "along": 0.85,
+     "curl": 0.4
+    }
+   ]
+  },
+  {
+   "name": "Kuzushi",
+   "ref": 26.3,
+   "transition": 0.6,
+   "hold": 0.3,
+   "do": [
+    {
+     "move": "tori",
+     "by": [
+      0.0,
+      -0.1
+     ]
+    },
+    {
+     "lean": "uke1",
+     "forward": -15
+    },
+    {
+     "bend": "uke1.Spine",
+     "forward": -10
+    }
+   ]
+  },
+  {
+   "name": "Chute",
+   "ref": 27.0,
+   "transition": 0.5,
+   "hold": 0.3,
+   "do": [
+    {
+     "release": "tori"
+    },
+    {
+     "move": "uke1",
+     "by": [
+      0.0,
+      -0.3
+     ]
+    },
+    {
+     "ukemi": "uke1",
+     "kind": "backward",
+     "t": 0.5
+    },
+    {
+     "ground": "uke1"
+    },
+    {
+     "settle": 2
+    }
+   ]
+  },
+  {
+   "name": "Finition",
+   "ref": 27.4,
+   "transition": 0.6,
+   "hold": 1.0,
+   "do": [
+    {
+     "look": "tori",
+     "at": "uke1"
+    }
+   ]
+  }
+ ]
+}

@@ -89,8 +89,9 @@ func _initialize() -> void:
 		var ulnar_now: Vector3 = (-s).normalized()
 		var roll_about := rad_to_deg(ulnar_now.angle_to((bb2 * Vector3(0.0, 0.0, 1.0)).normalized()))
 		if i % 4 == 0:
-			print("DESCFR t=%.2f ulnarfig=(%.2f,%.2f,%.2f) wrist_flex=%.1f roll_off_lateral=%.1f" %
-				[t, (bb2.inverse() * ulnar_now).x, (bb2.inverse() * ulnar_now).y, (bb2.inverse() * ulnar_now).z, wrist_flex, roll_about])
+			print("DESCFR t=%.2f ulnarfig=(%.2f,%.2f,%.2f) palmfig=(%.2f,%.2f,%.2f) wrist_flex=%.1f roll_off_lateral=%.1f" %
+				[t, (bb2.inverse() * ulnar_now).x, (bb2.inverse() * ulnar_now).y, (bb2.inverse() * ulnar_now).z,
+				 (bb2.inverse() * palm).x, (bb2.inverse() * palm).y, (bb2.inverse() * palm).z, wrist_flex, roll_about])
 		var r = rows.back()
 		var ffig: Vector3 = bb2.inverse() * (wr - el).normalized()
 		if absf(ffig.y) > 0.9 and (i % 6 == 0):

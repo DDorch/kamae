@@ -1,0 +1,266 @@
+{
+  "name": "Tachi Waza Chudan Tsuki Irimi Nage",
+  "description": "Uke punches chudan tsuki with the right fist. Tori irimi enters off the line to the outside of Uke's right arm, right hand guiding the punch on past him, left hand on the base of Uke's punching arm; then tori tenkan to the right, leading Uke bent forward over Tori's shoulder; Tori raises the right arm overhead and cuts forward and down, Uke goes over backward into ushiro ukemi. Tori stays standing (zanshin).",
+  "source": "clip MErUNbthdHY (YouTube), reps 4.0-11.8 s read at 6 fps",
+  "camera": "Side",
+  "phases": [
+    {
+      "name": "Tsuki",
+      "ref": 5.0,
+      "hold": 0.4,
+      "do": [
+        {
+          "attack": "chudan_tsuki"
+        }
+      ]
+    },
+    {
+      "name": "Irimi",
+      "ref": 5.8,
+      "transition": 0.5,
+      "hold": 0.2,
+      "do": [
+        {
+          "place": "tori",
+          "of": "uke1",
+          "at": [
+            0.42,
+            -0.18
+          ],
+          "facing": 0
+        },
+        {
+          "hanmi": "tori",
+          "front": "Left"
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.0,
+            -0.15,
+            0.5
+          ],
+          "point": [
+            0,
+            0,
+            1
+          ],
+          "palm": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightLowerArm",
+          "along": 0.6,
+          "offset": [
+            0.06,
+            0.04,
+            0.0
+          ]
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.RightUpperArm",
+          "along": 0.75,
+          "offset": [
+            0.05,
+            0.05,
+            0.0
+          ],
+          "curl": 0.3
+        }
+      ]
+    },
+    {
+      "name": "Tenkan",
+      "ref": 6.9,
+      "transition": 0.6,
+      "hold": 0.2,
+      "do": [
+        {
+          "pivot": "tori",
+          "foot": "Left",
+          "deg": -160
+        },
+        {
+          "place": "uke1",
+          "of": "tori",
+          "at": [
+            0.2,
+            0.3
+          ],
+          "facing": -40
+        },
+        {
+          "hanmi": "uke1",
+          "front": "Right"
+        },
+        {
+          "bend": "uke1.Spine",
+          "forward": 25
+        },
+        {
+          "bend": "uke1.Chest",
+          "forward": 15
+        },
+        {
+          "arm_down": "uke1.Right"
+        },
+        {
+          "hand": "tori.Right",
+          "at": [
+            0.3,
+            -0.35,
+            0.12
+          ]
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.RightUpperArm",
+          "along": 0.8,
+          "offset": [
+            0.04,
+            0.05,
+            0.0
+          ],
+          "curl": 0.3
+        },
+        {
+          "arm_down": "uke1.Left"
+        }
+      ]
+    },
+    {
+      "name": "Kake",
+      "ref": 7.8,
+      "transition": 0.5,
+      "hold": 0.2,
+      "do": [
+        {
+          "straighten": "uke1"
+        },
+        {
+          "place": "uke1",
+          "of": "tori",
+          "at": [
+            0.1,
+            0.42
+          ],
+          "facing": 165
+        },
+        {
+          "hanmi": "uke1",
+          "front": "Right"
+        },
+        {
+          "turn_foot": "uke1.Left",
+          "deg": -15
+        },
+        {
+          "step": "tori.Right",
+          "by": [
+            0.05,
+            0.22
+          ],
+          "weight": 0.7
+        },
+        {
+          "lean": "uke1",
+          "forward": -22
+        },
+        {
+          "bend": "uke1.Chest",
+          "forward": -10
+        },
+        {
+          "bend": "uke1.Neck",
+          "forward": -15
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.Head",
+          "offset": [
+            0.0,
+            -0.04,
+            0.16
+          ]
+        },
+        {
+          "arm_down": "tori.Left"
+        }
+      ]
+    },
+    {
+      "name": "Ukemi",
+      "ref": 8.5,
+      "transition": 0.45,
+      "hold": 0.2,
+      "do": [
+        {
+          "move": "uke1",
+          "by": [
+            0.0,
+            -0.5
+          ]
+        },
+        {
+          "ukemi": "uke1",
+          "kind": "backward",
+          "t": 0.45
+        },
+        {
+          "hand": "tori.Right",
+          "at": [
+            0.15,
+            -0.2,
+            0.5
+          ],
+          "point": [
+            0,
+            0,
+            1
+          ],
+          "palm": [
+            0,
+            -1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zanshin",
+      "ref": 9.3,
+      "transition": 0.6,
+      "hold": 1.0,
+      "do": [
+        {
+          "move": "uke1",
+          "by": [
+            0.0,
+            -0.7
+          ]
+        },
+        {
+          "ukemi": "uke1",
+          "kind": "backward",
+          "t": 0.75
+        },
+        {
+          "hand": "tori.Right",
+          "at": [
+            0.1,
+            -0.35,
+            0.4
+          ]
+        },
+        {
+          "arm_down": "tori.Left"
+        }
+      ]
+    }
+  ]
+}

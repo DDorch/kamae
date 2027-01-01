@@ -209,6 +209,12 @@
           "ukemi": "uke1",
           "kind": "backward",
           "t": 0.35
+        },
+        {
+          "ground": "uke1"
+        },
+        {
+          "settle": 2
         }
       ],
       "ref": 12.5
@@ -230,6 +236,12 @@
           "ukemi": "uke1",
           "kind": "backward",
           "t": 0.7
+        },
+        {
+          "ground": "uke1"
+        },
+        {
+          "settle": 2
         }
       ],
       "ref": 13.0

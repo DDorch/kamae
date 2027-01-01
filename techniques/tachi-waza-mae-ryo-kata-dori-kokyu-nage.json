@@ -1,0 +1,209 @@
+{
+  "name": "Tachi Waza Mae Ryo Kata Dori Kokyu Nage",
+  "description": "Read from the clip tyVhsUDQRxs (window 14.0-21.0 s, 6 fps; cartouche « Ryokata dori kokyu nage »). Uke takes both of Tori's shoulders; Tori steps in close, takes Uke's arms and folds him forward over the controlling arms, lifts and leads; Uke is rolled backward onto his back on the mat; Tori finishes kneeling at his side.",
+  "source": "clip tyVhsUDQRxs (YouTube), window 14.0-21.0 s read at 6 fps; technique per cartouche (ryokata dori kokyu nage), first of three forms",
+  "camera": "Side",
+  "view": {
+    "yaw": 30,
+    "height": 2.3,
+    "zoom": 1.1
+  },
+  "phases": [
+    {
+      "name": "Grepp",
+      "ref": 15.3,
+      "hold": 0.4,
+      "do": [
+        {
+          "attack": "ryokatadori"
+        }
+      ]
+    },
+    {
+      "name": "Entree",
+      "ref": 16.2,
+      "transition": 0.4,
+      "hold": 0.1,
+      "do": [
+        {
+          "step": "tori.Right",
+          "to": "uke1.LeftFoot",
+          "offset": [
+            -0.15,
+            0.1
+          ],
+          "weight": 0.7
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightLowerArm",
+          "along": 0.85,
+          "curl": 0.5
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.LeftLowerArm",
+          "along": 0.85,
+          "curl": 0.5
+        },
+        {
+          "bend": "uke1.Spine",
+          "forward": 10
+        }
+      ]
+    },
+    {
+      "name": "Tenkan",
+      "ref": 17.0,
+      "transition": 0.5,
+      "hold": 0.1,
+      "do": [
+        {
+          "release": "uke1"
+        },
+        {
+          "place": "tori",
+          "of": "uke1",
+          "at": [
+            0.85,
+            0.2
+          ],
+          "facing": 110
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightLowerArm",
+          "along": 0.9,
+          "offset": [
+            0.0,
+            0.08,
+            0.0
+          ],
+          "curl": 0.4
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.LeftLowerArm",
+          "along": 0.9,
+          "offset": [
+            0.0,
+            0.08,
+            0.0
+          ],
+          "curl": 0.4
+        },
+        {
+          "bend": "uke1.Spine",
+          "forward": 15
+        },
+        {
+          "bend": "uke1.Chest",
+          "forward": 8
+        }
+      ]
+    },
+    {
+      "name": "Kuzushi",
+      "ref": 17.7,
+      "transition": 0.4,
+      "hold": 0.1,
+      "do": [
+        {
+          "move": "uke1",
+          "by": [
+            0.1,
+            0.05
+          ]
+        },
+        {
+          "lean": "uke1",
+          "forward": -12
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightLowerArm",
+          "along": 0.9,
+          "offset": [
+            0.0,
+            0.12,
+            0.0
+          ],
+          "curl": 0.3
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.LeftLowerArm",
+          "along": 0.9,
+          "offset": [
+            0.0,
+            0.12,
+            0.0
+          ],
+          "curl": 0.3
+        },
+        {
+          "bend": "tori.Chest",
+          "forward": 10
+        }
+      ]
+    },
+    {
+      "name": "Chute",
+      "ref": 18.3,
+      "transition": 0.4,
+      "hold": 0.2,
+      "do": [
+        {
+          "ukemi": "uke1",
+          "kind": "backward",
+          "t": 0.75
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.45,
+            0.0,
+            0.15
+          ]
+        },
+        {
+          "hand": "uke1.Left",
+          "at": [
+            -0.25,
+            0.0,
+            0.15
+          ]
+        },
+        {
+          "ground": "uke1"
+        },
+        {
+          "settle": 2
+        }
+      ]
+    },
+    {
+      "name": "Finition",
+      "ref": 18.9,
+      "transition": 0.5,
+      "hold": 1.2,
+      "do": [
+        {
+          "move": "tori",
+          "by": [
+            -0.15,
+            0.0
+          ]
+        },
+        {
+          "kneel": "tori",
+          "kind": "seiza"
+        },
+        {
+          "look": "tori",
+          "at": "uke1"
+        }
+      ]
+    }
+  ]
+}

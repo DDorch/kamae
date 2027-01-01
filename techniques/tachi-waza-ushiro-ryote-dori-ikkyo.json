@@ -1,0 +1,238 @@
+{
+  "name": "Tachi Waza Ushiro Ryote Dori Ikkyo",
+  "description": "Ushiro ryote-dori ikkyo, read from the clip IrHylGtoJJQ (ura rep, 28.2-40.8 s at 6 fps). Uke takes both of Tori's wrists from behind. Tori lifts the joined wrists high overhead, breaking Uke's balance up and over his back; Tori turns out to Uke's right side as the grip comes off, takes control of Uke's bent-over wrists down and across, leads him down; Uke is laid face down on the mat and Tori kneels at his right side holding the right wrist, left hand pressing the upper arm, ikkyo osae.",
+  "source": "clip IrHylGtoJJQ (YouTube), window 28-41 s read at 6 fps (cartouche 'ura'; omote rep just before the window)",
+  "camera": "Side",
+  "phases": [
+    {
+      "name": "Grepp",
+      "ref": 28.8,
+      "hold": 0.5,
+      "do": [
+        {
+          "attack": "ushiro_ryotedori"
+        }
+      ]
+    },
+    {
+      "name": "Kuzushi",
+      "ref": 29.6,
+      "transition": 0.6,
+      "hold": 0.2,
+      "do": [
+        {
+          "hand": "tori.Right",
+          "at": [
+            0.12,
+            0.42,
+            0.12
+          ]
+        },
+        {
+          "hand": "tori.Left",
+          "at": [
+            -0.12,
+            0.42,
+            0.12
+          ]
+        },
+        {
+          "refit": "uke1"
+        },
+        {
+          "lean": "uke1",
+          "forward": 10
+        }
+      ]
+    },
+    {
+      "name": "Tenkan",
+      "ref": 31.5,
+      "transition": 0.6,
+      "hold": 0.2,
+      "do": [
+        {
+          "release": "uke1"
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.12,
+            -0.05,
+            0.28
+          ]
+        },
+        {
+          "hand": "uke1.Left",
+          "at": [
+            -0.12,
+            -0.05,
+            0.28
+          ]
+        },
+        {
+          "pivot": "tori",
+          "foot": "Right",
+          "deg": -170
+        },
+        {
+          "place": "tori",
+          "of": "uke1",
+          "at": [
+            0.55,
+            0.25
+          ],
+          "facing": 110
+        },
+        {
+          "bend": "uke1.Spine",
+          "forward": 24
+        },
+        {
+          "bend": "uke1.Chest",
+          "forward": 8
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightLowerArm",
+          "along": 0.85,
+          "offset": [
+            0.05,
+            0.0,
+            0.0
+          ],
+          "curl": 0.4
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.RightUpperArm",
+          "along": 0.4,
+          "offset": [
+            0.05,
+            0.05,
+            0.0
+          ],
+          "curl": 0.3
+        },
+        {
+          "look": "tori",
+          "at": "uke1.RightLowerArm"
+        }
+      ]
+    },
+    {
+      "name": "Ukemi",
+      "ref": 37.5,
+      "transition": 0.6,
+      "hold": 0.2,
+      "do": [
+        {
+          "place": "tori",
+          "of": "uke1",
+          "at": [
+            0.75,
+            0.25
+          ],
+          "facing": 120
+        },
+        {
+          "move": "uke1",
+          "by": [
+            0.0,
+            -0.2
+          ]
+        },
+        {
+          "ukemi": "uke1",
+          "kind": "prone",
+          "t": 1.0
+        },
+        {
+          "hand": "uke1.Right",
+          "at": [
+            0.1,
+            0.03,
+            0.2
+          ]
+        },
+        {
+          "hand": "uke1.Left",
+          "at": [
+            -0.1,
+            0.03,
+            0.2
+          ]
+        },
+        {
+          "bend": "uke1.RightLowerLeg",
+          "forward": 10
+        },
+        {
+          "bend": "uke1.LeftLowerLeg",
+          "forward": 10
+        },
+        {
+          "ground": "uke1"
+        },
+        {
+          "settle": 2
+        },
+        {
+          "look": "tori",
+          "at": "none"
+        }
+      ]
+    },
+    {
+      "name": "Osae",
+      "ref": 39.5,
+      "transition": 0.6,
+      "hold": 1.2,
+      "do": [
+        {
+          "place": "tori",
+          "of": "uke1.RightShoulder",
+          "at": [
+            0.5,
+            -0.6
+          ],
+          "facing": -45
+        },
+        {
+          "kneel": "tori",
+          "kind": "kiza"
+        },
+        {
+          "bend": "tori.Chest",
+          "forward": 15
+        },
+        {
+          "hand": "tori.Right",
+          "to": "uke1.RightLowerArm",
+          "along": 0.9,
+          "offset": [
+            0.04,
+            0.04,
+            0.0
+          ],
+          "curl": 0.5
+        },
+        {
+          "hand": "tori.Left",
+          "to": "uke1.RightUpperArm",
+          "along": 0.5,
+          "offset": [
+            0.05,
+            0.05,
+            0.0
+          ],
+          "curl": 0.3
+        },
+        {
+          "look": "tori",
+          "at": "uke1.RightUpperArm"
+        }
+      ]
+    }
+  ]
+}

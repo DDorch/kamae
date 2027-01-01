@@ -1,0 +1,14 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+pose Suwari Waza Yokomen Uchi Gokyo Prise: grips 0, worst grip error 0.000 m
+pose Suwari Waza Yokomen Uchi Gokyo Entree: grips 1, worst grip error 0.000 m
+pose Suwari Waza Yokomen Uchi Gokyo Kuzushi: grips 1, worst grip error 0.000 m
+pose Suwari Waza Yokomen Uchi Gokyo Chute: grips 0, worst grip error 0.000 m
+pose Suwari Waza Yokomen Uchi Gokyo Finition: grips 0, worst grip error 0.000 m
+sequence: /tmp/abtest/suwari-waza-yokomen-uchi-gokyo/sequences/suwari_waza_yokomen_uchi_gokyo.json
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2641)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:169)

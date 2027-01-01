@@ -1,0 +1,77 @@
+{
+  "name": "Suwari Waza Shomen Uchi Kokyu Nage",
+  "description": "Suwari-waza shomen-uchi kokyu-nage, read from the clip 8-J8fsnJrmQ (title 'Suwari waza Shomen uchi Kokyu nage', technique from 3 s on, side view). Both kneel seiza facing each other; Uke throws a shomen-uchi with the right hand; Tori catches the striking wrist overhead with both hands; Tori turns in beside Uke and folds him over the locked arm; Uke is rolled backward in a full back roll and ends prone near his start; both return to seiza.",
+  "source": "clip 8-J8fsnJrmQ (YouTube), title card, technique 3-9 s read at 6 fps",
+  "camera": "Side",
+  "phases": [
+    {
+      "name": "Uchi",
+      "ref": 4.0,
+      "hold": 0.3,
+      "do": [
+        {"attack": "shomenuchi"},
+        {"place": "tori", "at": [0.0, 0.0], "yaw": 0},
+        {"place": "uke1", "of": "tori", "at": [0.0, 1.1], "facing": 180},
+        {"kneel": "tori", "kind": "seiza"},
+        {"kneel": "uke1", "kind": "seiza"},
+        {"hand": "uke1.Right", "at": [0.1, 0.45, 0.2], "point": [0.0, 0.6, 1.0]}
+      ]
+    },
+    {
+      "name": "Tsukami",
+      "ref": 5.0,
+      "transition": 0.5,
+      "hold": 0.2,
+      "do": [
+        {"hand": "tori.Left", "to": "uke1.RightLowerArm", "along": 0.9, "offset": [0.0, 0.0, 0.0]},
+        {"hand": "tori.Right", "to": "uke1.RightUpperArm", "along": 0.7, "offset": [0.05, 0.0, 0.0]},
+        {"look": "tori", "at": "uke1.RightHand"}
+      ]
+    },
+    {
+      "name": "Tenkan",
+      "ref": 6.2,
+      "transition": 0.6,
+      "hold": 0.2,
+      "do": [
+        {"place": "tori", "of": "uke1", "at": [0.5, 0.3], "facing": 200},
+        {"kneel": "tori", "kind": "kiza"},
+        {"bend": "tori.Spine", "forward": 15},
+        {"hand": "tori.Right", "to": "uke1.RightUpperArm", "along": 0.7, "offset": [0.05, 0.0, 0.0]},
+        {"bend": "uke1.Spine", "forward": 25},
+        {"bend": "uke1.Chest", "forward": 8},
+        {"look": "tori", "at": "uke1.RightHand"}
+      ]
+    },
+    {
+      "name": "Kake",
+      "ref": 7.3,
+      "transition": 0.5,
+      "hold": 0.0,
+      "allow_short": true,
+      "do": [
+        {"release": "tori"},
+        {"move": "uke1", "by": [-0.1, 0.0]},
+        {"pivot": "uke1", "foot": "Right", "deg": 60},
+        {"ukemi": "uke1", "kind": "backward", "t": 0.8},
+        {"ground": "uke1"},
+        {"settle": 2},
+        {"look": "tori", "at": "none"}
+      ]
+    },
+    {
+      "name": "Zanshin",
+      "ref": 9.0,
+      "transition": 0.7,
+      "hold": 1.0,
+      "do": [
+        {"kneel": "uke1", "kind": "seiza"},
+        {"kneel": "tori", "kind": "seiza"},
+        {"arm_down": "tori"},
+        {"arm_down": "uke1"},
+        {"look": "tori", "at": "uke1"},
+        {"look": "uke1", "at": "tori"}
+      ]
+    }
+  ]
+}
