@@ -493,6 +493,34 @@ func _hand_basis(r: CharacterRig, side: String, m: Dictionary) -> Dictionary:
 ## lengths read from the rest pose) so the IK chain realizes the asked elevation and flexion
 ## instead of the hand sliding to its own reachable corner; the arm stays in IK so
 ## TwistFollow, HandOrient and grips keep working as they do for "hand".
+func _dbg_arm_state(where: String, pose_name: String) -> void:
+	for r in scene.characters:
+		if r.character_id != "uke1":
+			continue
+		var sk := r.skeleton
+		var hb: Transform3D = r.bone_world_transform("RightHand")
+		var lb: Transform3D = r.bone_world_transform("RightLowerArm")
+		var el: Vector3 = lb.origin
+		var wr: Vector3 = hb.origin
+		var mp: Vector3 = r.bone_world_transform("RightMiddleProximal").origin
+		var bb: Basis = r.global_transform.basis.orthonormalized()
+		var f: Vector3 = (mp - wr).normalized()
+		var sv: Vector3 = (r.bone_world_transform("RightIndexProximal").origin - r.bone_world_transform("RightLittleProximal").origin).normalized()
+		var palmv: Vector3 = f.cross(-sv).normalized()
+		var p0: Vector3 = _rest_palm_axis(r, "Right")
+		var cur_p: Vector3 = hb * p0
+		var uln: Vector3 = f.cross(cur_p).normalized()
+		var fig: Basis = bb.inverse()
+		var figi: Basis = fig
+		var cp: Vector3 = figi * cur_p
+		var fd: Vector3 = figi * (wr - el).normalized()
+		var cmeta: Variant = r.limbs["RightArm"].target.get_meta("carry_palm", null)
+		print("dbg stage %s / %s flex=%.1f cur_p=(%.2f,%.2f,%.2f) fore=(%.2f,%.2f,%.2f) carry_palm=%s" %
+			[where, pose_name, rad_to_deg((wr - el).angle_to(f)),
+			 cp.x, cp.y, cp.z, fd.x, fd.y, fd.z,
+			 (cmeta as Vector3) if cmeta is Vector3 else Vector3.ZERO])
+
+
 ## The rest-palm normal of a hand bone, the same convention align_wrist solves with.
 func _rest_palm_axis(r: CharacterRig, side: String) -> Vector3:
 	var sk := r.skeleton
@@ -809,11 +837,34 @@ func _relax() -> void:
 ## short, as a person would; `allow_short` keeps a deliberate reach), then the pose is saved and
 ## what the joints refused is noted for the report.
 func _save_pose(dir: String, pose_name: String, allow_short: bool) -> void:
+	_dbg_arm_state("after settle", pose_name)
 	await st.settle(3)
+	_dbg_arm_state("after settle3", pose_name)
 	await st.feet_on_floor()
+	_dbg_arm_state("after feet", pose_name)
 	if not allow_short:
 		await _step_in_to_grips()
 	await _relax()
+	_dbg_arm_state("after relax", pose_name)
+	# Capture-time correction, in pose space: the chain's free forearm twist can land
+	# anywhere after the solve, and no per-frame modifier survives the stack downstream.
+	# Rolled here, on the final pose, with the wrist joint untouched: the forearm's own
+	# rotation drives the hand, and the saved key carries the authored palm.
+	for r_c in scene.characters:
+		for key_c in r_c.limbs:
+			var limb_c: Limb = r_c.limbs[key_c]
+			var cm: Variant = limb_c.target.get_meta("carry_palm", null)
+			if not (cm is Vector3):
+				continue
+			var side_c := "Right" if key_c.begins_with("Right") else "Left"
+			var hb_c: Transform3D = r_c.bone_world_transform(side_c + "Hand")
+			var lb_c: Transform3D = r_c.bone_world_transform(side_c + "LowerArm")
+			var cur_c: Vector3 = (hb_c.basis * _rest_palm_axis(r_c, side_c)).normalized()
+			var fore_c: Vector3 = (hb_c.origin - lb_c.origin).normalized()
+			var ang_c := atan2(cur_c.cross(cm as Vector3).dot(fore_c), cur_c.dot(cm as Vector3))
+			if absf(ang_c) > deg_to_rad(0.5):
+				LimbTurn.set_world_basis(r_c.skeleton, r_c.skeleton.find_bone(side_c + "LowerArm"),
+					Basis(fore_c, ang_c) * lb_c.basis.orthonormalized())
 	var before_look := await _look_all()
 	var data: Dictionary = await PoseFile.capture_baked(scene, director, cam, pose_name)
 	var path := PoseFile.pose_path(dir, pose_name)

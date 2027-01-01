@@ -34,6 +34,30 @@ func _initialize() -> void:
 		print("probe: sequence not found in ", seqs_dir); quit(2); return
 	if not player.load_sequence(seq, poses_dir).is_empty():
 		print("probe: missing poses"); quit(2); return
+	# POSE_CHECK=<pose name>: measure a saved key pose directly (Godot FK on the loaded
+	# pose), no playback: the saved keys are what the viewer's stills and the blend's
+	# endpoints are made of.
+	var pose_check := OS.get_environment("POSE_CHECK")
+	if pose_check != "":
+		PoseFile.apply(PoseFile.load(PoseFile.pose_path(poses_dir, pose_check)), scene, director, ctrl)
+		await settle(6)
+		var uke_c = null
+		for r_c in scene.characters:
+			if r_c.character_id == "uke1":
+				uke_c = r_c
+		var el_c: Vector3 = uke_c.bone_world_transform("RightLowerArm").origin
+		var wr_c: Vector3 = uke_c.bone_world_transform("RightHand").origin
+		var mid_c: Vector3 = uke_c.bone_world_transform("RightMiddleProximal").origin
+		var bb_c: Basis = uke_c.global_transform.basis.orthonormalized()
+		var f_c: Vector3 = (mid_c - wr_c).normalized()
+		var s_c: Vector3 = (uke_c.bone_world_transform("RightIndexProximal").origin - uke_c.bone_world_transform("RightLittleProximal").origin).normalized()
+		var ulnar_c: Vector3 = f_c.cross(s_c).normalized()
+		var palm_c: Vector3 = f_c.cross(ulnar_c).normalized()
+		print("POSECHECK %s flex=%.1f ulnarfig=(%.2f,%.2f,%.2f) palmfig=(%.2f,%.2f,%.2f)" %
+			[pose_check, rad_to_deg((wr_c - el_c).angle_to(f_c)),
+			 (bb_c.inverse() * ulnar_c).x, (bb_c.inverse() * ulnar_c).y, (bb_c.inverse() * ulnar_c).z,
+			 (bb_c.inverse() * palm_c).x, (bb_c.inverse() * palm_c).y, (bb_c.inverse() * palm_c).z])
+		quit(0)
 	PoseFile.apply(player.poses[seq.steps[0]["pose"]], scene, director, ctrl)
 	await settle(4)
 	await player.prepare()
@@ -85,14 +109,27 @@ func _initialize() -> void:
 		var hand_bt: Transform3D = uke.bone_world_transform("RightHand")
 		var fore_axis: Vector3 = (wr - el).normalized()
 		var fing_axis: Vector3 = (hand_bt.basis * Vector3(0.0, 1.0, 0.0)).normalized()
-		var wrist_flex := rad_to_deg(fore_axis.angle_to(fing_axis))
+		# The finger direction from POSITIONS, not from the hand bone's Y axis: the bone
+		# axis is not a promise, the knuckle is. Both printed until they are proved equal.
+		var fing_pos: Vector3 = (uke.bone_world_transform("RightMiddleProximal").origin - hand_bt.origin).normalized()
+		var wrist_flex := rad_to_deg(fore_axis.angle_to(fing_pos))
+		var wrist_flexY := rad_to_deg(fore_axis.angle_to(fing_axis))
+		var axis_off := rad_to_deg(fing_axis.angle_to(fing_pos))
 		var ulnar_now: Vector3 = (-s).normalized()
 		var roll_about := rad_to_deg(ulnar_now.angle_to((bb2 * Vector3(0.0, 0.0, 1.0)).normalized()))
 		if i % 4 == 0:
-			print("DESCFR t=%.2f ulnarfig=(%.2f,%.2f,%.2f) palmfig=(%.2f,%.2f,%.2f) wrist_flex=%.1f roll_off_lateral=%.1f" %
+			print("DESCFR t=%.2f ulnarfig=(%.2f,%.2f,%.2f) palmfig=(%.2f,%.2f,%.2f) wrist_flex=%.1f (Y-axis %.1f, axis_off=%.1f) roll_off_lateral=%.1f" %
 				[t, (bb2.inverse() * ulnar_now).x, (bb2.inverse() * ulnar_now).y, (bb2.inverse() * ulnar_now).z,
-				 (bb2.inverse() * palm).x, (bb2.inverse() * palm).y, (bb2.inverse() * palm).z, wrist_flex, roll_about])
+				 (bb2.inverse() * palm).x, (bb2.inverse() * palm).y, (bb2.inverse() * palm).z, wrist_flex, wrist_flexY, axis_off, roll_about])
 		var r = rows.back()
+		if i % 8 == 0 and t > 1.4 and t < 2.1:
+			var hl: Quaternion = uke.skeleton.get_bone_pose_rotation(uke.skeleton.find_bone("RightHand"))
+			var Bf: Basis = uke.bone_world_transform("RightLowerArm").basis
+			var Bh: Basis = uke.bone_world_transform("RightHand").basis
+			var relB: Basis = Bf.inverse() * Bh
+			var flex_basis := rad_to_deg((relB * Vector3(0,1,0)).angle_to(Vector3(0,1,0)))
+			print("HANDLOCAL t=%.2f q=(%.2f,%.2f,%.2f,%.2f) flex_basis=%.1f flex_pos=%.1f" %
+				[t, hl.x, hl.y, hl.z, hl.w, flex_basis, rad_to_deg((wr - el).angle_to(mid - wr))])
 		var ffig: Vector3 = bb2.inverse() * (wr - el).normalized()
 		if absf(ffig.y) > 0.9 and (i % 6 == 0):
 			print("ULNARMET t=%.2f ulnarfig=(%.2f,%.2f,%.2f) palmfig=(%.2f,%.2f,%.2f) fingfig=(%.2f,%.2f,%.2f)" %

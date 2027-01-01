@@ -85,6 +85,8 @@ func _process_modification_with_delta(_delta: float) -> void:
 		# author froze a palm direction with the carry, the forearm itself is rolled here,
 		# every frame, towards it: the wrist joint stays untouched, the forearm's own
 		# rotation drives the hand, as anatomy has it.
+		if Engine.get_process_frames() % 60 == 0:
+			print("dbg HO enter enabled=%s carry=%s" % [enabled, carry is Basis])
 		var palm_meta: Variant = target.get_meta("carry_palm", null)
 		if palm_meta is Vector3:
 			var g0 := sk.global_transform
@@ -98,6 +100,8 @@ func _process_modification_with_delta(_delta: float) -> void:
 			var fore_axis0: Vector3 = (sk.get_bone_global_pose(hand_i).origin - sk.get_bone_global_pose(_middle).origin).normalized()
 			var ang_p := atan2(cur_p.cross(palm_meta as Vector3).dot(fore_axis0), cur_p.dot(palm_meta as Vector3))
 			if absf(ang_p) > 1e-4:
+				if Engine.get_process_frames() % 30 == 0:
+					print("dbg owner ang=%.1f" % rad_to_deg(ang_p))
 				LimbTurn.set_world_basis(sk, _middle, Basis(fore_axis0, ang_p) * sk.get_bone_global_pose(_middle).basis.orthonormalized())
 		var midb := sk.get_bone_global_pose(_middle).basis.orthonormalized() if _middle >= 0 else Basis.IDENTITY
 		wanted = midb * (carry as Basis)
