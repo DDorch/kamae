@@ -162,7 +162,11 @@ func _build_limbs() -> void:
 	joint_limits = JointLimits.new()
 	joint_limits.name = "JointLimits"
 	joint_limits.rig = self
-	skeleton.add_child(joint_limits)   # last: whatever the limbs asked for, the joints decide
+	skeleton.add_child(joint_limits)   # whatever the limbs asked for, the joints decide
+	var carry_twist := CarryTwist.new()
+	carry_twist.name = "CarryTwist"
+	carry_twist.rig = self
+	skeleton.add_child(carry_twist)   # last of all: the carry's authored palm owns the twist
 
 
 ## Orders the modifiers so `key`'s arm solves first, then the bridge, then the other arm.

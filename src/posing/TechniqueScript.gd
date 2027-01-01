@@ -846,25 +846,6 @@ func _save_pose(dir: String, pose_name: String, allow_short: bool) -> void:
 		await _step_in_to_grips()
 	await _relax()
 	_dbg_arm_state("after relax", pose_name)
-	# Capture-time correction, in pose space: the chain's free forearm twist can land
-	# anywhere after the solve, and no per-frame modifier survives the stack downstream.
-	# Rolled here, on the final pose, with the wrist joint untouched: the forearm's own
-	# rotation drives the hand, and the saved key carries the authored palm.
-	for r_c in scene.characters:
-		for key_c in r_c.limbs:
-			var limb_c: Limb = r_c.limbs[key_c]
-			var cm: Variant = limb_c.target.get_meta("carry_palm", null)
-			if not (cm is Vector3):
-				continue
-			var side_c := "Right" if key_c.begins_with("Right") else "Left"
-			var hb_c: Transform3D = r_c.bone_world_transform(side_c + "Hand")
-			var lb_c: Transform3D = r_c.bone_world_transform(side_c + "LowerArm")
-			var cur_c: Vector3 = (hb_c.basis * _rest_palm_axis(r_c, side_c)).normalized()
-			var fore_c: Vector3 = (hb_c.origin - lb_c.origin).normalized()
-			var ang_c := atan2(cur_c.cross(cm as Vector3).dot(fore_c), cur_c.dot(cm as Vector3))
-			if absf(ang_c) > deg_to_rad(0.5):
-				LimbTurn.set_world_basis(r_c.skeleton, r_c.skeleton.find_bone(side_c + "LowerArm"),
-					Basis(fore_c, ang_c) * lb_c.basis.orthonormalized())
 	var before_look := await _look_all()
 	var data: Dictionary = await PoseFile.capture_baked(scene, director, cam, pose_name)
 	var path := PoseFile.pose_path(dir, pose_name)
