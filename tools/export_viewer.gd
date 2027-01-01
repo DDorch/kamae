@@ -58,7 +58,6 @@ func _initialize() -> void:
 				var path := out.path_join(rig.character_id + ".glb")
 				print("character: ", path, " ", _export_character(rig, path))
 	await player.prepare()
-	print("CARRY BLOCK seq.carry=", seq.carry, " chars=", scene.characters.size())
 	if not seq.carry.is_empty():
 		for rig_c in scene.characters:
 			for key_c in rig_c.limbs:
@@ -75,12 +74,51 @@ func _initialize() -> void:
 	quit()
 
 
+static func _bone_world(sk: Skeleton3D, rots: PackedFloat32Array, bone: int) -> Transform3D:
+	var path: Array = []
+	var b: int = bone
+	while b >= 0:
+		path.append(b)
+		b = sk.get_bone_parent(b)
+	path.reverse()
+	var xf: Transform3D = Transform3D.IDENTITY
+	for i in path:
+		var q: Quaternion = Quaternion(rots[4 * i], rots[4 * i + 1], rots[4 * i + 2], rots[4 * i + 3])
+		xf = xf * Transform3D(Basis(q), sk.get_bone_rest(i).origin)
+	return xf
+
+
+static func _key_fore_dir(sk: Skeleton3D, player: SequencePlayer, seq: Sequence, side: String) -> Vector3:
+	var bones: Dictionary = {}
+	for c in player.poses.get(seq.steps[1]["pose"], {}).get("characters", []):
+		bones = c.get("bones", {})
+	if bones.is_empty():
+		return Vector3.ZERO
+	var bone: int = sk.find_bone(side + "LowerArm")
+	var path: Array = []
+	var b: int = bone
+	while b >= 0:
+		path.append(b)
+		b = sk.get_bone_parent(b)
+	path.reverse()
+	var xf: Transform3D = Transform3D.IDENTITY
+	for i in path:
+		var q_arr: Array = bones.get(sk.get_bone_name(i), [0.0, 0.0, 0.0, 1.0])
+		var q: Quaternion = PoseFile.array_to_quat(q_arr)
+		xf = xf * Transform3D(Basis(q), sk.get_bone_rest(i).origin)
+	var elbow: Vector3 = xf.origin
+	var wrist: Vector3 = elbow + xf.basis * sk.get_bone_rest(sk.find_bone(side + "Hand")).origin
+	return (wrist - elbow).normalized()
+
+
 static func _pose_bones(pose: Dictionary, char_id: String) -> Dictionary:
 	for c in pose.get("characters", []):
 		if c.get("id") == char_id:
 			return c.get("bones", {})
 	return {}
 
+
+const MIN_FLEX := 12.0
 
 func _export_motion(seq: Sequence, out: String) -> void:
 	var rigs: Array[CharacterRig] = []
@@ -145,6 +183,45 @@ func _export_motion(seq: Sequence, out: String) -> void:
 				rots[4 * ih + 1] = cq.y
 				rots[4 * ih + 2] = cq.z
 				rots[4 * ih + 3] = cq.w
+				# Hinge continuity: the key blend can carry the arm through a
+				# near-straight elbow inside the first transition, where the
+				# hinge flips side and reads as a backwards bend. Inside that
+				# window only, hold a minimum flexion, bending on the plane
+				# that leads towards the forearm direction of the target key.
+				var t_now: float = float(f) / FPS
+				var h0: float = float(seq.steps[0].get("hold", 0.0))
+				var tr0: float = float(seq.steps[1].get("transition", 0.0))
+				if t_now > h0 and t_now < h0 + tr0:
+					var iua: int = sk.find_bone(side + "UpperArm")
+					var fore_w: Transform3D = _bone_world(sk, rots, ifo)
+					var sha_w: Transform3D = _bone_world(sk, rots, iua)
+					var elbow: Vector3 = fore_w.origin
+					var hand_rest: Vector3 = sk.get_bone_rest(ih).origin
+					var wrist_w: Vector3 = elbow + fore_w.basis * hand_rest
+					var u_dir: Vector3 = (elbow - sha_w.origin).normalized()
+					var f_dir: Vector3 = (wrist_w - elbow).normalized()
+					var flex: float = u_dir.dot(f_dir)
+					var f_end: Vector3 = _key_fore_dir(sk, player, seq, side)
+					var f_perp: Vector3 = f_end - u_dir * f_end.dot(u_dir)
+					if f_perp.length() > 1e-4 and flex > cos(deg_to_rad(MIN_FLEX)):
+						# Build the corrected forearm direction straight: minimum
+						# flexion on the plane that leads towards the target key,
+						# then rotate the current basis onto it. No axis guess,
+						# no sign ambiguity.
+						var m_rad: float = deg_to_rad(MIN_FLEX)
+						var f_tgt: Vector3 = (u_dir * cos(m_rad) + f_perp.normalized() * sin(m_rad)).normalized()
+						var cur: Vector3 = f_dir
+						var ax: Vector3 = cur.cross(f_tgt)
+						if ax.length() > 1e-6:
+							var ang: float = acos(maxf(-1.0, minf(1.0, cur.dot(f_tgt))))
+							var fore_w2: Transform3D = Transform3D(Basis(ax.normalized(), ang) * fore_w.basis, fore_w.origin)
+							var par_w: Transform3D = _bone_world(sk, rots, iua)
+							var lf2: Transform3D = par_w.affine_inverse() * fore_w2
+							var qf2: Quaternion = lf2.basis.orthonormalized().get_rotation_quaternion()
+							rots[4 * ifo + 0] = qf2.x
+							rots[4 * ifo + 1] = qf2.y
+							rots[4 * ifo + 2] = qf2.z
+							rots[4 * ifo + 3] = qf2.w
 			per.append([sk.global_transform, rots, poss])
 		frames.append(per)
 	var moving: Array = moved.keys()
