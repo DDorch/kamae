@@ -125,6 +125,19 @@ func run(script: Dictionary, out_dir: String) -> Dictionary:
 		seq.steps.append({"pose": PoseFile.slugify(pose_name), "name": phase_name,
 			"transition": 0.0 if seq.steps.is_empty() else float(phase.get("transition", 0.7)),
 			"hold": float(phase.get("hold", 0.3))})
+	for r_c in scene.characters:
+		for key_c in r_c.limbs:
+			var limb_c: Limb = r_c.limbs[key_c]
+			if not limb_c.target.has_meta("carry_local"):
+				continue
+			var side_c: String = "Right" if key_c.begins_with("Right") else "Left"
+			var cq: Quaternion = (limb_c.target.get_meta("carry_local") as Basis).get_rotation_quaternion()
+			var entry: Dictionary = {"local": [cq.x, cq.y, cq.z, cq.w]}
+			if limb_c.target.has_meta("carry_palm"):
+				var pv: Vector3 = limb_c.target.get_meta("carry_palm")
+				entry["palm"] = [pv.x, pv.y, pv.z]
+			seq.carry[r_c.character_id] = seq.carry.get(r_c.character_id, {})
+			seq.carry[r_c.character_id][key_c] = entry
 	var err := seq.save(Sequence.sequence_path(seq_dir, name))
 	if err != OK:
 		report["errors"].append("could not write the sequence: %s" % error_string(err))
@@ -849,6 +862,8 @@ func _save_pose(dir: String, pose_name: String, allow_short: bool) -> void:
 	_dbg_arm_state("after relax", pose_name)
 	var before_look := await _look_all()
 	var data: Dictionary = await PoseFile.capture_baked(scene, director, cam, pose_name)
+	for r_e in scene.characters:
+		CarryTwist.enforce(r_e)
 	var path := PoseFile.pose_path(dir, pose_name)
 	PoseFile.save(path, data)
 	var probs := Anatomy.scene_problems(scene, director)

@@ -20,6 +20,10 @@ var camera: String = "Side"       ## "Front" | "Side" | "per_pose"
 ## "zoom": framing factor}. Set, it is what the video is filmed from and a third still per phase.
 var view: Dictionary = {}
 var steps: Array = []
+## The hand relations a technique froze at build time (carry_local / carry_palm per
+## character side): the meta lives in the build process only, and the export samples
+## frames in a fresh process, so the carry travels with the sequence.
+var carry: Dictionary = {}
 
 
 static func new_default(technique: String) -> Sequence:
@@ -89,6 +93,8 @@ func to_dict() -> Dictionary:
 	var d := {"format": FORMAT, "name": name, "camera": camera, "steps": steps.duplicate(true)}
 	if not view.is_empty():
 		d["view"] = view.duplicate()
+	if not carry.is_empty():
+		d["carry"] = carry.duplicate(true)
 	return d
 
 
@@ -96,6 +102,7 @@ static func from_dict(d: Dictionary) -> Sequence:
 	var seq := Sequence.new()
 	seq.name = d.get("name", "")
 	seq.camera = d.get("camera", "Side")
+	seq.carry = d.get("carry", {})
 	seq.view = d.get("view", {}) if d.get("view") is Dictionary else {}
 	seq.steps = d.get("steps", []).duplicate(true)
 	return seq

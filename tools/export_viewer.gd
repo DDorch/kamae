@@ -58,8 +58,28 @@ func _initialize() -> void:
 				var path := out.path_join(rig.character_id + ".glb")
 				print("character: ", path, " ", _export_character(rig, path))
 	await player.prepare()
+	print("CARRY BLOCK seq.carry=", seq.carry, " chars=", scene.characters.size())
+	if not seq.carry.is_empty():
+		for rig_c in scene.characters:
+			for key_c in rig_c.limbs:
+				var side_c: String = "Right" if key_c.begins_with("Right") else "Left"
+				var ce: Dictionary = seq.carry.get(rig_c.character_id, {}).get(key_c, {})
+				if ce.is_empty():
+					continue
+				var la: Array = ce["local"]
+				rig_c.limbs[key_c].target.set_meta("carry_local", Basis(Quaternion(la[0], la[1], la[2], la[3])))
+				if ce.has("palm"):
+					var pa: Array = ce["palm"]
+					rig_c.limbs[key_c].target.set_meta("carry_palm", Vector3(pa[0], pa[1], pa[2]))
 	await _export_motion(seq, out)
 	quit()
+
+
+static func _pose_bones(pose: Dictionary, char_id: String) -> Dictionary:
+	for c in pose.get("characters", []):
+		if c.get("id") == char_id:
+			return c.get("bones", {})
+	return {}
 
 
 func _export_motion(seq: Sequence, out: String) -> void:
@@ -92,6 +112,39 @@ func _export_motion(seq: Sequence, out: String) -> void:
 				poss.append(local.origin)
 				if local.origin.distance_to(sk.get_bone_rest(i).origin) > 1e-4:
 					moved[i] = true
+			# Sample-time carry: the solve cache the viewer plays back is read here, so
+			# the carried relation is written onto the sampled locals themselves: the
+			# hand keeps the frozen relation to the forearm and the forearm keeps the
+			# frozen palm, whatever the solve landed on along the way.
+			for key in rig.limbs:
+				var limb: Limb = rig.limbs[key]
+				if not limb.target.has_meta("carry_local"):
+					continue
+				var side: String = "Right" if key.begins_with("Right") else "Left"
+				var ih: int = sk.find_bone(side + "Hand")
+				var ifo: int = sk.find_bone(side + "LowerArm")
+				var cl: Basis = (limb.target.get_meta("carry_local") as Basis).orthonormalized()
+				var cq: Quaternion = cl.get_rotation_quaternion()
+				# The forearm's local comes from the authored key blend, not from the
+				# solve: the solve's free twist lands somewhere new every frame, and
+				# serving that is a flicker. The hand keeps the carried relation to
+				# the forearm, so the wrist joint never articulates.
+				var st: Dictionary = SequencePlayer.timing(seq, float(f) / FPS)
+				var bone_name: String = side + "LowerArm"
+				var pa: Dictionary = _pose_bones(player.poses.get(seq.steps[st["from"]]["pose"], {}), rig.character_id)
+				var pb: Dictionary = _pose_bones(player.poses.get(seq.steps[st["to"]]["pose"], {}), rig.character_id)
+				if pa.has(bone_name) and pb.has(bone_name):
+					var qa: Quaternion = PoseFile.array_to_quat(pa[bone_name])
+					var qb: Quaternion = PoseFile.array_to_quat(pb[bone_name])
+					var qf: Quaternion = qa.slerp(qb, float(st["u"]))
+					rots[4 * ifo + 0] = qf.x
+					rots[4 * ifo + 1] = qf.y
+					rots[4 * ifo + 2] = qf.z
+					rots[4 * ifo + 3] = qf.w
+				rots[4 * ih + 0] = cq.x
+				rots[4 * ih + 1] = cq.y
+				rots[4 * ih + 2] = cq.z
+				rots[4 * ih + 3] = cq.w
 			per.append([sk.global_transform, rots, poss])
 		frames.append(per)
 	var moving: Array = moved.keys()
