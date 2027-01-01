@@ -53,16 +53,14 @@ est tenue **au service**, là où la vérité servie est écrite.
   des bras (donnée morte) ; les quaternions des clés ne sont pas re-rolés : le contact validé et la
   rigidité du poignet y sont couplés (fait 3). Le cône est une contrainte de service, pas une
   donnée de clé : c'est l'amendement apporté à la version première de cet ADR par les faits mesurés.
-- **Sur corde raide, le cône d'élévation dégénère : c'est le cône latéral dos qui porte.**
-  Choix du mainteneur : quand |corde·haut| ≥ 0.5 (bras pendante en garde, bras au-dessus en
-  montée), le plan du pli est presque horizontal et l'élévation n'est plus lisible ; la mesure
-  devient le côté horizontal du pli : il reste dans le quadrant dos-extérieur de la figure (jamais
-  devant, jamais inward), `side_cone_err_deg`. L'alignement littéral à la règle a été mesuré et
-  rejeté : la silhouette validée de la garde s'en écarte de 62.8°.
-- **Un predicate reste rouge tant qu'un défaut humain n'est pas arbitréd.** À t=0.50 de
-  `shomen_uchi_attaque_seule`, le pli est ~130° hors du quadrant : l'y ramener exigerait > 90° de
-  spin osseux, au-delà de l'humain. Le predicate échoue sur cette frame et le rapport le dit, au
-  lieu de masquer l'excès ou d'inventer une garde.
+- **Le cône latéral dos a été essayé et reverté d'après l'œil du mainteneur.** Sur corde raide
+  (|corde·haut| ≥ 0.5) le plan du pli est presque horizontal et l'élévation dégénère ; le cône
+  latéral (quadrant dos-extérieur, `side_cone_err_deg`) a remplacé le cône d'élévation sur ces
+  frames, avec la garde azimutale levée : l'œil a jugé le résultat pire — le roll de la montée
+  s'est mis à balayer latéralement (jusqu'à 75°) au lieu de descendre le coude. Reverté vers le
+  cône d'élévation gardé partout (d8adb74). L'alignement littéral à la règle avait déjà été mesuré
+  et rejeté : la silhouette validée de la garde s'en écarte de 62.8°. La mesure de la corde raide
+  reste ouverte : aucune des deux propositions n'a passé le jugement de l'œil.
 - **TwistFollow reste hinge-agnostic pour les bras.** Aucun branchement bras : l'alignement de pli
   original (gate 5°) sert toutes les chaînes ; la recherche de plage d'épaule (LimbTurn) reste.
   Une correction dans un pass de modification se compose sur des global poses périmés et entre en

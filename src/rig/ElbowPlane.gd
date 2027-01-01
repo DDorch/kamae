@@ -150,21 +150,6 @@ static func wrap_pi(x: float) -> float:
 const MAX_ROLL_DEG := 75.0
 const AZIM_MAX_DEG := 50.0
 const TWIST_MAX_DEG := 90.0
-## On a steep chord the fold plane is nearly horizontal and an elevation floor degenerates: the
-## maintainer's choice is the side cone — the fold's horizontal direction stays in the figure's
-## rear-outward quadrant (elbow never front, never inward). How far it sits outside, in degrees.
-const SIDE_CONE_FAIL_DEG := 45.0
-const STEEP_COS := 0.5
-
-
-## Degrees the fold's horizontal direction sits outside the rear-outward quadrant of the figure.
-static func side_cone_err_deg(fold: Vector3, fwd: Vector3, out: Vector3) -> float:
-	var h := Vector3(fold.x, 0.0, fold.z)
-	if h.length_squared() < 1e-12:
-		return 0.0
-	h = h.normalized()
-	var phi := rad_to_deg(atan2(h.dot(out), h.dot(-fwd)))
-	return maxf(0.0, maxf(-phi, phi - 90.0))
 
 
 ## Signed angle of n about x (n and n2 projected perpendicular to unit x).
@@ -189,9 +174,7 @@ static func _azim_between(f0: Vector3, f1: Vector3) -> float:
 ## AZIM_MAX_DEG or spinning upper arm / forearm beyond TWIST_MAX_DEG. Returns
 ## {delta, elev, azim, spin}. Delta 0 when every better fold breaks a guard: on such a frame the
 ## authored silhouette stands and the export predicate reports the excess instead of hiding it.
-static func best_roll(c: Vector3, fold: Vector3, upper: Vector3, fore: Vector3,
-		fwd: Vector3 = Vector3(0, 0, -1), out: Vector3 = Vector3(1, 0, 0)) -> Dictionary:
-	var steep := absf(c.y) >= STEEP_COS
+static func best_roll(c: Vector3, fold: Vector3, upper: Vector3, fore: Vector3) -> Dictionary:
 	var a := Vector3.UP.cross(c)
 	if a.length_squared() < 1e-8:
 		a = Vector3.RIGHT.cross(c)
@@ -203,22 +186,18 @@ static func best_roll(c: Vector3, fold: Vector3, upper: Vector3, fore: Vector3,
 		"elev": rad_to_deg(asin(maxf(-1.0, minf(1.0, f0.y)))),
 		"azim": 0.0,
 		"spin": 0.0,
-		"err": side_cone_err_deg(f0, fwd, out) if steep
-			else rad_to_deg(asin(maxf(-1.0, minf(1.0, f0.y)))),
-		"steep": steep,
 	}
 	var candidates: Array = [0.0]
 	var amp := sqrt(a.y * a.y + b.y * b.y)
 	if amp > 1e-8:
 		var cur := atan2(f0.dot(b), f0.dot(a))
-		if not steep:
-			var phi := atan2(a.y, b.y)
-			candidates.append(wrap_pi(atan2(-b.y, -a.y) - cur))
-			var sn := sin(deg_to_rad(FLOOR_ELEV_DEG)) / amp
-			if sn >= -1.0 and sn <= 1.0:
-				var t := asin(sn)
-				candidates.append(wrap_pi(t - phi - cur))
-				candidates.append(wrap_pi(PI - t - phi - cur))
+		var phi := atan2(a.y, b.y)
+		candidates.append(wrap_pi(atan2(-b.y, -a.y) - cur))
+		var sn := sin(deg_to_rad(FLOOR_ELEV_DEG)) / amp
+		if sn >= -1.0 and sn <= 1.0:
+			var t := asin(sn)
+			candidates.append(wrap_pi(t - phi - cur))
+			candidates.append(wrap_pi(PI - t - phi - cur))
 		var d := -deg_to_rad(MAX_ROLL_DEG)
 		while d <= deg_to_rad(MAX_ROLL_DEG) + 1e-6:
 			candidates.append(d)
@@ -230,7 +209,6 @@ static func best_roll(c: Vector3, fold: Vector3, upper: Vector3, fore: Vector3,
 		var r := Basis(c, delta)
 		var f1 := r * f0
 		var elev := rad_to_deg(asin(maxf(-1.0, minf(1.0, f1.y))))
-		var err := side_cone_err_deg(f1, fwd, out) if steep else elev
 		var azim := _azim_between(f0, f1)
 		var u1 := (r * upper).normalized()
 		var v1 := (r * fore).normalized()
@@ -244,14 +222,10 @@ static func best_roll(c: Vector3, fold: Vector3, upper: Vector3, fore: Vector3,
 			absf(_spin_about(m0, r * m0, u1)),
 			absf(_spin_about(g0, r * g0, v1))
 		)
-		if spin > TWIST_MAX_DEG + 0.5:
+		if azim > AZIM_MAX_DEG + 0.5 or spin > TWIST_MAX_DEG + 0.5:
 			continue
-		# The azimuth guard protects gentle chords, where a sideways swing is a lateral throw.
-		# On a steep chord the sideways direction IS the elbow side the side cone names.
-		if not steep and azim > AZIM_MAX_DEG + 0.5:
-			continue
-		if err < best.err - 1e-6 or (absf(err - best.err) < 1e-6 and absf(delta) < absf(best.delta)):
-			best = {"delta": delta, "elev": elev, "azim": azim, "spin": spin, "err": err, "steep": steep}
+		if elev < best.elev - 1e-6 or (absf(elev - best.elev) < 1e-6 and absf(delta) < absf(best.delta)):
+			best = {"delta": delta, "elev": elev, "azim": azim, "spin": spin}
 	return best
 
 
