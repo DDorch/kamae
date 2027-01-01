@@ -109,6 +109,7 @@ func _export_motion(seq: Sequence, out: String) -> void:
 	var worst_cone := -999.0
 	var worst_azim := 0.0
 	var worst_spin := 0.0
+	var worst_vdev := 0.0
 	var moved := {}    # bone index -> true where its position leaves the rest
 	for f in n:
 		player.apply_time(float(f) / FPS)
@@ -260,6 +261,11 @@ func _export_motion(seq: Sequence, out: String) -> void:
 					var amp_s := sqrt(a_s.y * a_s.y + b_s.y * b_s.y)
 					var allowed_s := maxf(ElbowPlane.FLOOR_ELEV_DEG, -rad_to_deg(asin(minf(1.0, amp_s))))
 					worst_cone = maxf(worst_cone, elev_s - allowed_s)
+					# Verticality (ADR 0003, maintainer's rule): the fold should sit in the
+					# vertical plane through the chord; report how far it sits from it.
+					var dp := Vector3.DOWN - (wr_c - sha_c).normalized() * ((wr_c - sha_c).normalized().dot(Vector3.DOWN))
+					if dp.length_squared() > 1e-4:
+						worst_vdev = maxf(worst_vdev, rad_to_deg(fold_s.normalized().angle_to(dp.normalized())))
 					# Guards verified on the served fold, not only on the roll's own metrics.
 					worst_azim = maxf(worst_azim, ElbowPlane._azim_between(fold_c.normalized(), fold_s.normalized()))
 					var u_s: Vector3 = (el_s - sha_c).normalized()
@@ -275,8 +281,8 @@ func _export_motion(seq: Sequence, out: String) -> void:
 		push_error("ELBOW CONE PREDICATE: hold broke a guard: azimuth swing %.1f deg (max %.1f), bone spin %.1f deg (max %.1f)" %
 			[worst_azim, ElbowPlane.AZIM_MAX_DEG, worst_spin, ElbowPlane.TWIST_MAX_DEG])
 	else:
-		print("ELBOW CONE PREDICATE: guards held: azimuth swing %.1f/%.1f deg, spin %.1f/%.1f deg, elevation excess %.2f deg over reachable bound" %
-			[worst_azim, ElbowPlane.AZIM_MAX_DEG, worst_spin, ElbowPlane.TWIST_MAX_DEG, worst_cone])
+		print("ELBOW CONE PREDICATE: guards held: azimuth swing %.1f/%.1f deg, spin %.1f/%.1f deg, elevation excess %.2f deg, vertical deviation %.1f deg" %
+			[worst_azim, ElbowPlane.AZIM_MAX_DEG, worst_spin, ElbowPlane.TWIST_MAX_DEG, worst_cone, worst_vdev])
 	var data := PackedFloat32Array([FPS, n, rigs.size(), bones.size()])
 	for f in n:
 		for r in rigs.size():

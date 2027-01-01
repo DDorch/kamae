@@ -105,6 +105,36 @@ func reset_target_to_pose() -> void:
 ## elbow below the shoulder-to-hand line, a little outward and back; knees point forward.
 ## Measured from the current line rather than the rest-pose joint, so it stays sensible when the
 ## hand is somewhere the rest pose never had it.
+## General rule (ADR 0003): the fold stays in the vertical plane through the shoulder-wrist
+## chord — the elbow never sweeps sideways while the arm rises, which is what a human does.
+## A chord parallel to gravity (a hanging arm) degenerates: the authored azimuth memory keeps
+## the elbow's side there. This is a solve constraint, not a serve constraint: the pole stops
+## feeding on the solved elbow, so an inward fold can no longer reinforce itself.
+func apply_vertical_pole() -> void:
+	if not is_arm or rig == null:
+		return
+	var shoulder: Vector3 = rig.bone_world_transform(root_bone).origin
+	var wrist: Vector3 = target.global_position
+	var chord := wrist - shoulder
+	if chord.length_squared() < 1e-8:
+		return
+	var c := chord.normalized()
+	var mid := (shoulder + wrist) * 0.5
+	var down_perp := Vector3.DOWN - c * Vector3.DOWN.dot(c)
+	var side: Vector3
+	if down_perp.length_squared() < 1e-4:
+		var mem: Vector3 = rig.plane_azimuths.get(key, Vector3.DOWN)
+		side = rig.global_transform.basis * mem
+		side -= c * side.dot(c)
+		if side.length_squared() < 1e-8:
+			side = Vector3.RIGHT - c * c.x
+	else:
+		side = down_perp.normalized()
+	# Godot's TwoBoneIK3D puts the middle joint on the side OPPOSITE the pole node (measured
+	# this session: pole down reads elbow up). The pole goes opposite the elbow side we want.
+	pole.global_position = mid - side * ARM_POLE_OFFSET
+
+
 func reset_pole() -> void:
 	var shoulder: Vector3 = rig.bone_world_transform(root_bone).origin
 	var mid: Vector3 = (shoulder + target.global_position) * 0.5

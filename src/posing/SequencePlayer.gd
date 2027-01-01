@@ -157,6 +157,12 @@ func apply_time(t: float) -> void:
 		ctx["rest"] = [st["rest_a"], st["rest_b"]]
 		PoseBlend.apply(scene, director, a, b, st["u"], _step_pose(st["from"] - 1), _step_pose(st["to"] + 1), ctx)
 	_alive(t, st)
+	# Solve constraint (ADR 0003): the vertical-plane pole is written last each frame, after
+	# every blend and steer path, so the solve never reads a pole fed by its own elbow.
+	for rig in scene.characters:
+		for key in rig.limbs:
+			var limb_v: Limb = rig.limbs[key]
+			limb_v.apply_vertical_pole()
 	if camera != null and sequence.camera == "per_pose":
 		var ca = a.get("camera")
 		var cb = b.get("camera")
