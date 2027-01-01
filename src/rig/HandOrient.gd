@@ -85,8 +85,13 @@ func _process_modification_with_delta(_delta: float) -> void:
 		# author froze a palm direction with the carry, the forearm itself is rolled here,
 		# every frame, towards it: the wrist joint stays untouched, the forearm's own
 		# rotation drives the hand, as anatomy has it.
-		var midb := sk.get_bone_global_pose(_middle).basis.orthonormalized() if _middle >= 0 else Basis.IDENTITY
-		wanted = midb * (carry as Basis)
+		# The carried local relation, written directly: the hand follows the forearm
+		# rigidly, frame after frame. A wanted basis composed from a mid-basis read
+		# inside the modifier pass lags the elbow by one frame, and at the start of an
+		# extension that lag shows as a wrist abduction -- the hand keeping its world
+		# orientation while the elbow unfolds.
+		sk.set_bone_pose_rotation(_bone, (carry as Basis).get_rotation_quaternion())
+		return
 	else:
 		wanted = (sk.global_transform.affine_inverse() * target.global_transform).basis.orthonormalized()
 	var parent := sk.get_bone_parent(_bone)

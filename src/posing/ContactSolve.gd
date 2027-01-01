@@ -250,8 +250,9 @@ static func _carry_caps(f: Dictionary) -> Dictionary:
 	var out := {}
 	for key: String in f["limbs"]:
 		if f["limbs"][key].get("carry", false):
-			for nm: String in f["limbs"][key]["names"]:
-				out[nm] = true
+			# Only the hand stub is exempt: the authored contact is the edge on the
+			# surface. The forearm and upper arm still keep out of the partner's head.
+			out[f["limbs"][key]["names"][2]] = true
 	return out
 
 
