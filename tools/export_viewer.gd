@@ -88,37 +88,12 @@ static func _bone_world(sk: Skeleton3D, rots: PackedFloat32Array, bone: int) -> 
 	return xf
 
 
-static func _key_fore_dir(sk: Skeleton3D, player: SequencePlayer, seq: Sequence, side: String) -> Vector3:
-	var bones: Dictionary = {}
-	for c in player.poses.get(seq.steps[1]["pose"], {}).get("characters", []):
-		bones = c.get("bones", {})
-	if bones.is_empty():
-		return Vector3.ZERO
-	var bone: int = sk.find_bone(side + "LowerArm")
-	var path: Array = []
-	var b: int = bone
-	while b >= 0:
-		path.append(b)
-		b = sk.get_bone_parent(b)
-	path.reverse()
-	var xf: Transform3D = Transform3D.IDENTITY
-	for i in path:
-		var q_arr: Array = bones.get(sk.get_bone_name(i), [0.0, 0.0, 0.0, 1.0])
-		var q: Quaternion = PoseFile.array_to_quat(q_arr)
-		xf = xf * Transform3D(Basis(q), sk.get_bone_rest(i).origin)
-	var elbow: Vector3 = xf.origin
-	var wrist: Vector3 = elbow + xf.basis * sk.get_bone_rest(sk.find_bone(side + "Hand")).origin
-	return (wrist - elbow).normalized()
-
-
 static func _pose_bones(pose: Dictionary, char_id: String) -> Dictionary:
 	for c in pose.get("characters", []):
 		if c.get("id") == char_id:
 			return c.get("bones", {})
 	return {}
 
-
-const MIN_FLEX := 12.0
 
 func _export_motion(seq: Sequence, out: String) -> void:
 	var rigs: Array[CharacterRig] = []
@@ -131,6 +106,7 @@ func _export_motion(seq: Sequence, out: String) -> void:
 		bones.append(sk0.get_bone_name(i))
 	var n := int(round(seq.duration() * FPS)) + 1
 	var frames := []   # per frame: per rig: [root xf, PackedFloat32Array of locals]
+	var worst_cone := -999.0
 	var moved := {}    # bone index -> true where its position leaves the rest
 	for f in n:
 		player.apply_time(float(f) / FPS)
@@ -186,8 +162,9 @@ func _export_motion(seq: Sequence, out: String) -> void:
 				# Hinge continuity: the key blend can carry the arm through a
 				# near-straight elbow inside the first transition, where the
 				# hinge flips side and reads as a backwards bend. Inside that
-				# window only, hold a minimum flexion, bending on the plane
-				# that leads towards the forearm direction of the target key.
+				# window only, hold a minimum flexion on the rule plane (ADR
+				# 0003): ElbowPlane owns the near-straight degeneracy, so the
+				# export is a caller of the rule, not a second owner of the plane.
 				var t_now: float = float(f) / FPS
 				var h0: float = float(seq.steps[0].get("hold", 0.0))
 				var tr0: float = float(seq.steps[1].get("transition", 0.0))
@@ -201,15 +178,13 @@ func _export_motion(seq: Sequence, out: String) -> void:
 					var u_dir: Vector3 = (elbow - sha_w.origin).normalized()
 					var f_dir: Vector3 = (wrist_w - elbow).normalized()
 					var flex: float = u_dir.dot(f_dir)
-					var f_end: Vector3 = _key_fore_dir(sk, player, seq, side)
-					var f_perp: Vector3 = f_end - u_dir * f_end.dot(u_dir)
-					if f_perp.length() > 1e-4 and flex > cos(deg_to_rad(MIN_FLEX)):
-						# Build the corrected forearm direction straight: minimum
-						# flexion on the plane that leads towards the target key,
-						# then rotate the current basis onto it. No axis guess,
-						# no sign ambiguity.
-						var m_rad: float = deg_to_rad(MIN_FLEX)
-						var f_tgt: Vector3 = (u_dir * cos(m_rad) + f_perp.normalized() * sin(m_rad)).normalized()
+					var n_rule: Vector3 = ElbowPlane.clamp_floor(ElbowPlane.fold_dir(sha_w.origin, elbow, wrist_w))
+					if n_rule.is_zero_approx():
+						n_rule = Vector3.DOWN
+					if flex > cos(deg_to_rad(ElbowPlane.MIN_FLEX_DEG)):
+						# Minimum flexion on the rule plane, then rotate the current
+						# basis onto it. No axis guess, no sign ambiguity.
+						var f_tgt: Vector3 = ElbowPlane.corrected_fore_dir(u_dir, f_dir, n_rule)
 						var cur: Vector3 = f_dir
 						var ax: Vector3 = cur.cross(f_tgt)
 						if ax.length() > 1e-6:
@@ -222,10 +197,72 @@ func _export_motion(seq: Sequence, out: String) -> void:
 							rots[4 * ifo + 1] = qf2.y
 							rots[4 * ifo + 2] = qf2.z
 							rots[4 * ifo + 3] = qf2.w
+			# Cone hold (ADR 0003): the solve's pole side is not a promise it keeps, so the
+			# cone is held here, where the served truth is written. Whatever the solve landed
+			# on, the served fold never rises above the floor: rotate the forearm about the
+			# shoulder-wrist chord. The wrist sits on the axis and does not move; the hand
+			# keeps its local pose to the forearm, so the carry survives the correction.
+			for key in rig.limbs:
+				var limb_c: Limb = rig.limbs[key]
+				if not limb_c.is_arm:
+					continue
+				var iua_c: int = sk.find_bone("RightUpperArm") if key.begins_with("Right") else sk.find_bone("LeftUpperArm")
+				var side_c: String = "Right" if key.begins_with("Right") else "Left"
+				var ifo_c: int = sk.find_bone(side_c + "LowerArm")
+				var ihc: int = sk.find_bone(side_c + "Hand")
+				var sha_c: Vector3 = _bone_world(sk, rots, iua_c).origin
+				var el_c: Vector3 = _bone_world(sk, rots, ifo_c).origin
+				var wr_c: Vector3 = el_c + _bone_world(sk, rots, ifo_c).basis * sk.get_bone_rest(ihc).origin
+				var fold_c := ElbowPlane.fold_dir(sha_c, el_c, wr_c)
+				if fold_c.is_zero_approx():
+					continue
+				var delta_c := ElbowPlane.roll_delta((wr_c - sha_c).normalized(), fold_c)
+				if absf(delta_c) > 1e-6:
+					# The elbow sits on the UPPER arm's chain: rolling the forearm's own
+					# quaternion cannot move it. Rotate the upper arm about the chord (the
+					# wrist lies on the axis and stays put), then re-derive the forearm's
+					# local; the hand keeps its local pose to the forearm, so the carry lives.
+					var cn_c := (wr_c - sha_c).normalized()
+					var rot_c := Transform3D(Basis(cn_c, delta_c), sha_c - Basis(cn_c, delta_c) * sha_c)
+					var up_w_c: Transform3D = _bone_world(sk, rots, iua_c)
+					var fore_w_c: Transform3D = _bone_world(sk, rots, ifo_c)
+					var par_i_c: int = sk.get_bone_parent(iua_c)
+					var par_w_c: Transform3D = _bone_world(sk, rots, par_i_c) if par_i_c >= 0 else rig.global_transform
+					var up_w2_c: Transform3D = rot_c * up_w_c
+					var up_l2_c: Transform3D = par_w_c.affine_inverse() * up_w2_c
+					var fore_l2_c: Transform3D = up_w2_c.affine_inverse() * (rot_c * fore_w_c)
+					var qu_c: Quaternion = up_l2_c.basis.orthonormalized().get_rotation_quaternion()
+					rots[4 * iua_c + 0] = qu_c.x
+					rots[4 * iua_c + 1] = qu_c.y
+					rots[4 * iua_c + 2] = qu_c.z
+					rots[4 * iua_c + 3] = qu_c.w
+					var qf_c: Quaternion = fore_l2_c.basis.orthonormalized().get_rotation_quaternion()
+					rots[4 * ifo_c + 0] = qf_c.x
+					rots[4 * ifo_c + 1] = qf_c.y
+					rots[4 * ifo_c + 2] = qf_c.z
+					rots[4 * ifo_c + 3] = qf_c.w
+				# The predicate reads the served fold: after the hold, not before it.
+				var el_s: Vector3 = _bone_world(sk, rots, ifo_c).origin
+				var fold_s := ElbowPlane.fold_dir(sha_c, el_s, wr_c)
+				if not fold_s.is_zero_approx():
+					var elev_s := rad_to_deg(asin(maxf(-1.0, minf(1.0, fold_s.y))))
+					# The floor is only a promise where the chord allows it: on a steep chord
+					# the fold plane's own lowest elevation bounds what any roll can reach.
+					var c_s := (wr_c - sha_c).normalized()
+					var a_s := Vector3.UP.cross(c_s).normalized()
+					var b_s := c_s.cross(a_s)
+					var amp_s := sqrt(a_s.y * a_s.y + b_s.y * b_s.y)
+					var allowed_s := maxf(ElbowPlane.FLOOR_ELEV_DEG, -rad_to_deg(asin(minf(1.0, amp_s))))
+					worst_cone = maxf(worst_cone, elev_s - allowed_s)
 			per.append([sk.global_transform, rots, poss])
 		frames.append(per)
 	var moving: Array = moved.keys()
 	moving.sort()
+	# Build predicate (ADR 0003): the served fold never rises above the cone floor.
+	if worst_cone > 0.5:
+		push_error("ELBOW CONE PREDICATE: worst served fold %.1f deg over its bound" % worst_cone)
+	else:
+		print("ELBOW CONE PREDICATE: worst served fold over its bound %.2f deg" % worst_cone)
 	var data := PackedFloat32Array([FPS, n, rigs.size(), bones.size()])
 	for f in n:
 		for r in rigs.size():

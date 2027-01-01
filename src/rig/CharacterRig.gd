@@ -51,6 +51,12 @@ const BANDS := 4
 var _palm_boxes: Dictionary = {}
 ## limb key ("RightArm", "LeftLeg", …) -> Limb
 var limbs: Dictionary = {}
+## limb key -> fold-plane rule direction in the figure's frame (ElbowPlane, ADR 0003). Empty for
+## every limb the technique does not override: the domain default bows the elbow's fold down.
+var plane_rules: Dictionary = {}
+## Per-limb fold azimuth in figure space, remembered by ElbowPlane between frames: continuity
+## across seeks and loops without reading a pole node that a pose jump would invalidate.
+var plane_azimuths: Dictionary = {}
 ## False while rendering for export: IK handles stay hidden whatever the limb modes do.
 var show_handles := true
 ## Set by PoseBlend for a figure blended into or out of a fall, between the two poses only: once

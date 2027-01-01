@@ -67,6 +67,8 @@ func build(character_rig: Node3D, sk: Skeleton3D, target_node: Node3D, pole_node
 	twist.middle_bone = middle_bone
 	twist.end_bone = end_bone
 	twist.rest_bend_local = Anatomy.rest_bend_local(skeleton, key)
+	twist.is_arm = is_arm
+	twist.limb_key = key
 	twist.rig = rig
 	twist.enabled = false
 	skeleton.add_child(twist)   # after the IK node: it corrects the solve before the hand is oriented

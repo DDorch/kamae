@@ -22,7 +22,11 @@ extends SkeletonModifier3D
 ## Direction the joint folds toward at rest, in the root bone's own frame (Anatomy.rest_bend_local).
 @export var rest_bend_local: Vector3 = Vector3.ZERO
 @export var enabled: bool = true
-## Below this flexion the bend plane is too ill-defined to follow.
+## Arm limbs take the fold-plane from ElbowPlane (ADR 0003): the rule names the plane even
+## when the chain is near straight, so the crease follows the rule, not the realised bend.
+@export var is_arm: bool = false
+@export var limb_key: String = ""
+## Below this flexion the bend plane is too ill-defined to follow. Legs only: arms follow the rule.
 const MIN_FLEXION_DEG := 5.0
 
 ## The rig whose joint ranges bound the root; without one the twist is unbounded.
@@ -41,7 +45,7 @@ var last_turn_deg := 0.0
 func _process_modification_with_delta(_delta: float) -> void:
 	last_twist_deg = 0.0
 	last_turn_deg = 0.0
-	if not enabled or rest_bend_local.is_zero_approx():
+	if rest_bend_local.is_zero_approx():
 		return
 	var sk := get_skeleton()
 	if sk == null:
@@ -55,6 +59,8 @@ func _process_modification_with_delta(_delta: float) -> void:
 	var e := sk.get_bone_global_pose(_e)
 	var d1 := (m.origin - r.origin).normalized()
 	var d2 := (e.origin - m.origin).normalized()
+	if not enabled:
+		return
 	if rad_to_deg(d1.angle_to(d2)) < MIN_FLEXION_DEG:
 		return
 	var bend := d2 - d1 * d2.dot(d1)
@@ -62,7 +68,8 @@ func _process_modification_with_delta(_delta: float) -> void:
 	allowed -= d1 * allowed.dot(d1)
 	if bend.length_squared() < 1e-10 or allowed.length_squared() < 1e-10:
 		return
-	bend = bend.normalized(); allowed = allowed.normalized()
+	bend = bend.normalized()
+	allowed = allowed.normalized()
 	var angle := atan2(allowed.cross(bend).dot(d1), allowed.dot(bend))
 	if absf(angle) > 1e-4:
 		last_twist_deg = rad_to_deg(angle)
