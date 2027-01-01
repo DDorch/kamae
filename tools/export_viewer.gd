@@ -96,6 +96,10 @@ static func _pose_bones(pose: Dictionary, char_id: String) -> Dictionary:
 
 
 func _export_motion(seq: Sequence, out: String) -> void:
+	# fk_only (P2): the pose keys carry the frozen joint-chain commands; the serve rolls
+	# nothing and the predicate reads the authored commands as served.
+	var raw_seq = JSON.parse_string(FileAccess.open(OS.get_cmdline_user_args()[0], FileAccess.READ).get_as_text())
+	var fk_only: bool = bool((raw_seq as Dictionary).get("fk_only", false))
 	var rigs: Array[CharacterRig] = []
 	for rig in scene.characters:
 		if rig.visible:
@@ -205,7 +209,7 @@ func _export_motion(seq: Sequence, out: String) -> void:
 			# on, the served fold never rises above the floor: rotate the forearm about the
 			# shoulder-wrist chord. The wrist sits on the axis and does not move; the hand
 			# keeps its local pose to the forearm, so the carry survives the correction.
-			for key in rig.limbs:
+			for key in (rig.limbs if not fk_only else {}):
 				var limb_c: Limb = rig.limbs[key]
 				if not limb_c.is_arm:
 					continue
@@ -272,6 +276,32 @@ func _export_motion(seq: Sequence, out: String) -> void:
 					var r_s := Basis((wr_c - sha_c).normalized(), delta_c)
 					var m0_s := fold_c.normalized() - u_s * fold_c.normalized().dot(u_s)
 					worst_spin = maxf(worst_spin, absf(ElbowPlane._spin_about(m0_s, r_s * m0_s, u_s)))
+			if fk_only:
+				# fk_only: the commands are frozen in the keys; nothing rolls at serve.
+				# The predicate reads the authored commands as served.
+				for key in rig.limbs:
+					var limb_f: Limb = rig.limbs[key]
+					if not limb_f.is_arm:
+						continue
+					var iua_f: int = sk.find_bone("RightUpperArm") if key.begins_with("Right") else sk.find_bone("LeftUpperArm")
+					var side_f: String = "Right" if key.begins_with("Right") else "Left"
+					var ifo_f: int = sk.find_bone(side_f + "LowerArm")
+					var ihf: int = sk.find_bone(side_f + "Hand")
+					var sha_f: Vector3 = _bone_world(sk, rots, iua_f).origin
+					var el_f: Vector3 = _bone_world(sk, rots, ifo_f).origin
+					var wr_f: Vector3 = el_f + _bone_world(sk, rots, ifo_f).basis * sk.get_bone_rest(ihf).origin
+					var fold_f := ElbowPlane.fold_dir(sha_f, el_f, wr_f)
+					if fold_f.is_zero_approx():
+						continue
+					var c_f := (wr_f - sha_f).normalized()
+					var a_f := Vector3.UP.cross(c_f).normalized()
+					var b_f := c_f.cross(a_f)
+					var amp_f := sqrt(a_f.y * a_f.y + b_f.y * b_f.y)
+					var allowed_f := maxf(ElbowPlane.FLOOR_ELEV_DEG, -rad_to_deg(asin(minf(1.0, amp_f))))
+					worst_cone = maxf(worst_cone, rad_to_deg(asin(maxf(-1.0, minf(1.0, fold_f.y)))) - allowed_f)
+					var dp_f := Vector3.DOWN - c_f * c_f.dot(Vector3.DOWN)
+					if dp_f.length_squared() > 1e-4:
+						worst_vdev = maxf(worst_vdev, rad_to_deg(fold_f.normalized().angle_to(dp_f.normalized())))
 			per.append([sk.global_transform, rots, poss])
 		frames.append(per)
 	var moving: Array = moved.keys()
