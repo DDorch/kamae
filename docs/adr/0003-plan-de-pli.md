@@ -53,6 +53,18 @@ est tenue **au service**, là où la vérité servie est écrite.
   des bras (donnée morte) ; les quaternions des clés ne sont pas re-rolés : le contact validé et la
   rigidité du poignet y sont couplés (fait 3). Le cône est une contrainte de service, pas une
   donnée de clé : c'est l'amendement apporté à la version première de cet ADR par les faits mesurés.
+- **La règle générale habite le solve, pas le service.** Le mainteneur nomme le défaut et la
+  règle : pendant la montée, le pli se replie vers l'intérieur et l'avant-bras pointe vers
+  l'extérieur — pas humain ; la montée du coude en gardant la verticalité est la plus naturelle
+  qui soit. Le pli inward se renforcait tout seul : le pôle était steeré par le coude déjà
+  résolu. `Limb.apply_vertical_pole` écrit chaque frame, en dernier après tous les chemins de
+  blend et de steer, un pôle dans le plan vertical de la corde épaule–poignet (côté opposé au
+  pli voulu : sémantique du pôle mesurée inversée chez Godot). Corde verticale (bras pendante) :
+  cas dégénéré, la mémoire azimutale authorée garde le côté. Aucune règle par pose : héritée.
+- **La verticalité servie n'est pas encore tenue : mesurée et déclarée.** Predicate étendu d'une
+  déviation verticale : 126.6° sur les frames de montée (t≈0.47–0.70) — le coude servi quitte le
+  plan vertical vers l'avant-extérieur. Mécanisme tracé, correction pas encore posée : aucune
+  nouvelle contrainte tant que l'œil du mainteneur n'a pas jugé l'état servi.
 - **Le cône latéral dos a été essayé et reverté d'après l'œil du mainteneur.** Sur corde raide
   (|corde·haut| ≥ 0.5) le plan du pli est presque horizontal et l'élévation dégénère ; le cône
   latéral (quadrant dos-extérieur, `side_cone_err_deg`) a remplacé le cône d'élévation sur ces
