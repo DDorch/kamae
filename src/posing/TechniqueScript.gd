@@ -560,6 +560,16 @@ func _arm(m: Dictionary) -> void:
 		# orientation it has not been given yet.
 		limb.target.global_position = wrist
 		await st.settle(2)
+		# Straighten the wrist to a clean continuation before the carry freezes the
+		# relation: a carry baked over a saturated world-search wrist plays the
+		# straightening back as a wrist motion through the whole strike.
+		var h_w: Basis = r.bone_world_transform(side + "Hand").basis.orthonormalized()
+		var f_ax0: Vector3 = (r.bone_world_transform(side + "Hand").origin - r.bone_world_transform(side + "LowerArm").origin).normalized()
+		var y_c: Vector3 = h_w * Vector3.UP
+		var ax_c: Vector3 = y_c.cross(f_ax0)
+		if ax_c.length() > 1e-6:
+			LimbTurn.set_world_basis(r.skeleton, r.skeleton.find_bone(side + "Hand"),
+				Basis(ax_c.normalized(), y_c.angle_to(f_ax0)) * h_w)
 		var f_now: Basis = r.bone_world_transform(side + "LowerArm").basis.orthonormalized()
 		var c_now: Basis = r.bone_world_transform(side + "Hand").basis.orthonormalized()
 		var want_r: Basis = Basis(Vector3.UP, deg_to_rad(float(m["roll"]))) * c_now
