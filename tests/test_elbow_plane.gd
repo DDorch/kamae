@@ -68,6 +68,38 @@ func _initialize() -> void:
 	var straight := ElbowPlane.fold_dir(shoulder, (shoulder + wrist) * 0.5, wrist)
 	check(straight.is_zero_approx(), "a straight chain has no fold direction")
 
+	# Guarded roll (ADR 0003 amended): the roll must not swing the elbow sideways. Steep chord
+	# with the fold out to the side: the plane's lowest point lies sideways, outside the guard.
+	var c_steep := Vector3(0.1, 1.0, 0.15).normalized()
+	var fold_side := Vector3(1.0, 0.0, 0.0)
+	fold_side = (fold_side - c_steep * fold_side.dot(c_steep)).normalized()
+	var up_steep := Vector3(0.3, 0.9, 0.3).normalized()
+	var fore_steep := Vector3(0.5, -0.8, 0.3).normalized()
+	var roll_side := ElbowPlane.best_roll(c_steep, fold_side, up_steep, fore_steep)
+	check(roll_side.azim <= ElbowPlane.AZIM_MAX_DEG + 0.5
+		and absf(rad_to_deg(roll_side.delta)) <= ElbowPlane.MAX_ROLL_DEG + 0.01,
+		"guarded roll stays inside the guards on a steep chord, no sideways throw")
+
+	# Flat chord, fold up-forward: the cone floor is reachable inside the guards, and the
+	# guarded roll takes it.
+	var c_flat := Vector3(1.0, 0.0, 0.0)
+	var fold_up := Vector3(0.0, 0.5, -0.866).normalized()
+	var up_flat := Vector3(0.9, -0.4, 0.1).normalized()
+	var fore_flat := Vector3(0.8, -0.5, -0.2).normalized()
+	var roll_flat := ElbowPlane.best_roll(c_flat, fold_up, up_flat, fore_flat)
+	check(roll_flat.elev <= ElbowPlane.FLOOR_ELEV_DEG + 0.5,
+		"guarded roll reaches the cone floor when the guards allow")
+	check(absf(rad_to_deg(roll_flat.delta)) <= ElbowPlane.MAX_ROLL_DEG + 0.01
+		and roll_flat.spin <= ElbowPlane.TWIST_MAX_DEG + 0.5
+		and roll_flat.azim <= ElbowPlane.AZIM_MAX_DEG + 0.5,
+		"guarded roll stays inside every guard")
+
+	# Straight chain along the chord: the roll spins the bones; the guards cap that spin.
+	var roll_straight := ElbowPlane.best_roll(c_flat, fold_up, c_flat, c_flat)
+	check(roll_straight.spin <= ElbowPlane.TWIST_MAX_DEG + 0.5
+		and absf(rad_to_deg(roll_straight.delta)) <= ElbowPlane.MAX_ROLL_DEG + 0.01,
+		"guarded roll caps the spin on a straight chain")
+
 	if failures > 0:
 		print("ELBOW PLANE: ", failures, " failures")
 		quit(1)

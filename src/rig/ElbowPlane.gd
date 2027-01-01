@@ -142,74 +142,91 @@ static func wrap_pi(x: float) -> float:
 ## taking the nearer of the two solutions per turn so the key's azimuth survives. Zero when the
 ## fold already obeys the cone, when the chain is straight, or when the chord is vertical and
 ## the elevation is frozen.
-static func roll_delta(c: Vector3, fold: Vector3) -> float:
+## Guards on the roll (ADR 0003, amended after the armement review): rotation about the chord
+## moves the fold's azimuth and spins the bones; a roll that breaks either is not a correction of
+## the elbow, it is a re-choreography of the arm (measured: +/-80 deg rolls threw the elbow 90 deg
+## outward and supinated the upper arm beyond human). The guarded roll scans the circle of
+## rotations and takes the lowest fold that stays inside every guard.
+const MAX_ROLL_DEG := 75.0
+const AZIM_MAX_DEG := 50.0
+const TWIST_MAX_DEG := 90.0
+
+
+## Signed angle of n about x (n and n2 projected perpendicular to unit x).
+static func _spin_about(n: Vector3, n2: Vector3, x: Vector3) -> float:
+	var p0 := n - x * n.dot(x)
+	var p1 := n2 - x * n2.dot(x)
+	if p0.length_squared() < 1e-12 or p1.length_squared() < 1e-12:
+		return 0.0
+	return rad_to_deg(atan2(x.dot(p0.cross(p1)), p0.dot(p1)))
+
+
+## Horizontal angle between two directions: how far the elbow swung sideways.
+static func _azim_between(f0: Vector3, f1: Vector3) -> float:
+	var h0 := Vector2(f0.x, f0.z)
+	var h1 := Vector2(f1.x, f1.z)
+	if h0.length_squared() < 1e-12 or h1.length_squared() < 1e-12:
+		return 0.0
+	return rad_to_deg(absf(h0.angle_to(h1)))
+
+
+## Guarded roll about the chord: the lowest fold reachable without swinging the azimuth beyond
+## AZIM_MAX_DEG or spinning upper arm / forearm beyond TWIST_MAX_DEG. Returns
+## {delta, elev, azim, spin}. Delta 0 when every better fold breaks a guard: on such a frame the
+## authored silhouette stands and the export predicate reports the excess instead of hiding it.
+static func best_roll(c: Vector3, fold: Vector3, upper: Vector3, fore: Vector3) -> Dictionary:
 	var a := Vector3.UP.cross(c)
 	if a.length_squared() < 1e-8:
 		a = Vector3.RIGHT.cross(c)
 	a = a.normalized()
 	var b := c.cross(a)
+	var f0 := fold.normalized()
+	var best := {
+		"delta": 0.0,
+		"elev": rad_to_deg(asin(maxf(-1.0, minf(1.0, f0.y)))),
+		"azim": 0.0,
+		"spin": 0.0,
+	}
+	var candidates: Array = [0.0]
 	var amp := sqrt(a.y * a.y + b.y * b.y)
-	if amp < 1e-8:
-		return 0.0
-	var phi := atan2(a.y, b.y)
-	var cur := atan2(fold.dot(b), fold.dot(a))
-	var sn := sin(deg_to_rad(FLOOR_ELEV_DEG)) / amp
-	if sn > 1.0 or sn < -1.0:
-		# The chord is too steep for the floor to be reachable: the plane's lowest fold is
-		# what the cone can do on this frame, and that is still far below the horizontal the
-		# maintainer sees as "elbow up". Roll to it instead of giving up.
-		return wrap_pi(atan2(-b.y, -a.y) - cur)
-	var t := asin(sn)
-	var d1 := wrap_pi(t - phi - cur)
-	var d2 := wrap_pi(PI - t - phi - cur)
-	return d1 if absf(d1) <= absf(d2) else d2
-
-
-## Face authoring, at key-apply time: a saved key's arm quaternions carry the roll the old solve
-## happened to land on — plane data the design says keys must not carry (ADR 0003). Re-roll the
-## chain around the shoulder-wrist chord until the fold obeys the cone: shoulder and wrist sit on
-## the axis and do not move, the hand's local pose to the forearm is untouched, so the carry and
-## the validated hand positions survive the roll. Nearest rotation wins, so the fold keeps the
-## azimuth the key authored whenever that azimuth is already legal.
-static func re_roll_key(rig: CharacterRig, limb: Limb) -> void:
-	var sk: Skeleton3D = rig.skeleton
-	var shoulder: Vector3 = rig.fk_bone_transform(limb.root_bone).origin
-	var wrist: Vector3 = rig.fk_bone_transform(limb.end_bone).origin
-	var elbow: Vector3 = rig.fk_bone_transform(limb.middle_bone).origin
-	var chord := wrist - shoulder
-	var span := chord.length()
-	if span < 1e-4:
-		return
-	var c := chord / span
-	var fold := fold_dir(shoulder, elbow, wrist)
-	if fold.is_zero_approx():
-		return
-	var elev := asin(maxf(-1.0, minf(1.0, fold.y)))
-	var floor_rad := deg_to_rad(FLOOR_ELEV_DEG)
-	if elev <= floor_rad:
-		return
-	# Parameterise the fold by its angle in the plane perpendicular to the chord: fold =
-	# a cos(theta) + b sin(theta), its elevation R sin(theta + phi). The cone floor is met at
-	# two angles per turn; the nearer one keeps the key's azimuth.
-	var delta := roll_delta(c, fold)
-	if absf(delta) < 1e-6:
-		return
-	var fore_i: int = sk.find_bone(limb.middle_bone)
-	var root_i: int = sk.find_bone(limb.root_bone)
-	if fore_i < 0 or root_i < 0:
-		return
-	# The elbow sits on the upper arm's chain: rolling the forearm's own quaternion cannot move
-	# it. Rotate the upper arm about the chord (the wrist lies on the axis and stays put), then
-	# re-derive the forearm's local; the hand keeps its local pose, so the carry lives.
-	var par_i: int = sk.get_bone_parent(root_i)
-	var par_w: Transform3D = rig.fk_bone_transform(sk.get_bone_name(par_i)) if par_i >= 0 \
-		else rig.global_transform
-	var root_w: Transform3D = rig.fk_bone_transform(limb.root_bone)
-	var fore_w: Transform3D = rig.fk_bone_transform(sk.get_bone_name(fore_i))
-	var rot_w := Transform3D(Basis(c, delta), shoulder - Basis(c, delta) * shoulder)
-	var root_w2: Transform3D = rot_w * root_w
-	sk.set_bone_pose(root_i, par_w.affine_inverse() * root_w2)
-	sk.set_bone_pose(fore_i, root_w2.affine_inverse() * (rot_w * fore_w))
+	if amp > 1e-8:
+		var cur := atan2(f0.dot(b), f0.dot(a))
+		var phi := atan2(a.y, b.y)
+		candidates.append(wrap_pi(atan2(-b.y, -a.y) - cur))
+		var sn := sin(deg_to_rad(FLOOR_ELEV_DEG)) / amp
+		if sn >= -1.0 and sn <= 1.0:
+			var t := asin(sn)
+			candidates.append(wrap_pi(t - phi - cur))
+			candidates.append(wrap_pi(PI - t - phi - cur))
+		var d := -deg_to_rad(MAX_ROLL_DEG)
+		while d <= deg_to_rad(MAX_ROLL_DEG) + 1e-6:
+			candidates.append(d)
+			d += deg_to_rad(5.0)
+	for d0 in candidates:
+		var delta: float = wrap_pi(float(d0))
+		if absf(rad_to_deg(delta)) > MAX_ROLL_DEG + 0.01:
+			continue
+		var r := Basis(c, delta)
+		var f1 := r * f0
+		var elev := rad_to_deg(asin(maxf(-1.0, minf(1.0, f1.y))))
+		var azim := _azim_between(f0, f1)
+		var u1 := (r * upper).normalized()
+		var v1 := (r * fore).normalized()
+		var m0 := f0 - upper * f0.dot(upper)
+		if m0.length_squared() < 1e-8:
+			m0 = c - upper * c.dot(upper)
+		var g0 := f0 - fore * f0.dot(fore)
+		if g0.length_squared() < 1e-8:
+			g0 = c - fore * c.dot(fore)
+		var spin := maxf(
+			absf(_spin_about(m0, r * m0, u1)),
+			absf(_spin_about(g0, r * g0, v1))
+		)
+		if azim > AZIM_MAX_DEG + 0.5 or spin > TWIST_MAX_DEG + 0.5:
+			continue
+		if elev < best.elev - 1e-6 or (absf(elev - best.elev) < 1e-6 and absf(delta) < absf(best.delta)):
+			best = {"delta": delta, "elev": elev, "azim": azim, "spin": spin}
+	return best
 
 
 ## Face de mesure: the realised fold direction, perpendicular to the shoulder-wrist chord.

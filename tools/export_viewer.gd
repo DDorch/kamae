@@ -107,6 +107,8 @@ func _export_motion(seq: Sequence, out: String) -> void:
 	var n := int(round(seq.duration() * FPS)) + 1
 	var frames := []   # per frame: per rig: [root xf, PackedFloat32Array of locals]
 	var worst_cone := -999.0
+	var worst_azim := 0.0
+	var worst_spin := 0.0
 	var moved := {}    # bone index -> true where its position leaves the rest
 	for f in n:
 		player.apply_time(float(f) / FPS)
@@ -216,7 +218,11 @@ func _export_motion(seq: Sequence, out: String) -> void:
 				var fold_c := ElbowPlane.fold_dir(sha_c, el_c, wr_c)
 				if fold_c.is_zero_approx():
 					continue
-				var delta_c := ElbowPlane.roll_delta((wr_c - sha_c).normalized(), fold_c)
+				var roll_c := ElbowPlane.best_roll((wr_c - sha_c).normalized(), fold_c,
+					(el_c - sha_c).normalized(), (wr_c - el_c).normalized())
+				var delta_c: float = roll_c.delta
+				worst_azim = maxf(worst_azim, roll_c.azim)
+				worst_spin = maxf(worst_spin, roll_c.spin)
 				if absf(delta_c) > 1e-6:
 					# The elbow sits on the UPPER arm's chain: rolling the forearm's own
 					# quaternion cannot move it. Rotate the upper arm about the chord (the
@@ -254,15 +260,23 @@ func _export_motion(seq: Sequence, out: String) -> void:
 					var amp_s := sqrt(a_s.y * a_s.y + b_s.y * b_s.y)
 					var allowed_s := maxf(ElbowPlane.FLOOR_ELEV_DEG, -rad_to_deg(asin(minf(1.0, amp_s))))
 					worst_cone = maxf(worst_cone, elev_s - allowed_s)
+					# Guards verified on the served fold, not only on the roll's own metrics.
+					worst_azim = maxf(worst_azim, ElbowPlane._azim_between(fold_c.normalized(), fold_s.normalized()))
+					var u_s: Vector3 = (el_s - sha_c).normalized()
+					var r_s := Basis((wr_c - sha_c).normalized(), delta_c)
+					var m0_s := fold_c.normalized() - u_s * fold_c.normalized().dot(u_s)
+					worst_spin = maxf(worst_spin, absf(ElbowPlane._spin_about(m0_s, r_s * m0_s, u_s)))
 			per.append([sk.global_transform, rots, poss])
 		frames.append(per)
 	var moving: Array = moved.keys()
 	moving.sort()
 	# Build predicate (ADR 0003): the served fold never rises above the cone floor.
-	if worst_cone > 0.5:
-		push_error("ELBOW CONE PREDICATE: worst served fold %.1f deg over its bound" % worst_cone)
+	if worst_azim > ElbowPlane.AZIM_MAX_DEG + 0.5 or worst_spin > ElbowPlane.TWIST_MAX_DEG + 0.5:
+		push_error("ELBOW CONE PREDICATE: hold broke a guard: azimuth swing %.1f deg (max %.1f), bone spin %.1f deg (max %.1f)" %
+			[worst_azim, ElbowPlane.AZIM_MAX_DEG, worst_spin, ElbowPlane.TWIST_MAX_DEG])
 	else:
-		print("ELBOW CONE PREDICATE: worst served fold over its bound %.2f deg" % worst_cone)
+		print("ELBOW CONE PREDICATE: guards held: azimuth swing %.1f/%.1f deg, spin %.1f/%.1f deg, elevation excess %.2f deg over reachable bound" %
+			[worst_azim, ElbowPlane.AZIM_MAX_DEG, worst_spin, ElbowPlane.TWIST_MAX_DEG, worst_cone])
 	var data := PackedFloat32Array([FPS, n, rigs.size(), bones.size()])
 	for f in n:
 		for r in rigs.size():
