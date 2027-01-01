@@ -21,7 +21,9 @@ func _process_modification_with_delta(_delta: float) -> void:
 	var sk := get_skeleton()
 	for key: String in rig.limbs:
 		var limb: Limb = rig.limbs[key]
-		var cm: Variant = limb.target.get_meta("carry_palm", null)
+		if not limb.target.has_meta("carry_palm"):
+			continue
+		var cm: Variant = limb.target.get_meta("carry_palm")
 		if not (cm is Vector3):
 			continue
 		var side: String = "Right" if key.begins_with("Right") else "Left"
