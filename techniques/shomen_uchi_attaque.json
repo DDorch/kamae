@@ -101,13 +101,9 @@
     },
     {
      "arm": "uke1.Right",
-     "elev": 32,
+     "elev": 36,
      "elbow": 0,
-     "together": true,
-     "land_contact": [
-      "uke1.Right.tranchant_center",
-      "tori.Head.forehead_top"
-     ]
+     "together": true
     }
    ],
    "expect": [

@@ -237,7 +237,7 @@ Behaviours paid for in blind render cycles; check them before redesigning a pose
 
 `src/rig/Landmarks.gd` possède les points de surface nommés par le glossaire — le centre du
 tranchant (bord ulnaire de la main, reconstruit du palm_box en inversant le repère oblique des
-axes de paume) et le haut du front (sphère crânienne unique, au-dessus du sourcil). Chaque repère
+axes de paume) et le haut du front (sphère crânienne unique épaissie des cheveux, au-dessus du sourcil). Chaque repère
 se rend `{pos, axis}` en monde ; l'axis est la direction ulnaire pour le tranchant, la normale
 sortante pour le front. La sphère crânienne vit ici : `Ukemi` la lit pour son grounding, la capsule
 de `ContactSolve` héritera d'ici quand le solveur portera le bord au lieu du poignet.

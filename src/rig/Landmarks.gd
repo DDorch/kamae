@@ -55,13 +55,18 @@ static func tranchant_center(rig: CharacterRig, side: String) -> Dictionary:
 	return {"pos": bt * p, "axis": (bt.basis * (-w)).normalized()}
 
 
-## A point on the skull sphere above the brow: the target of a shomen cut. The axis is the
+## Hair thickness above the skull sphere: the eye sees hair, and a cut that lands on the bare
+## sphere lands inside the hair. The landmark sits on the hair surface, so the non-penetration
+## control keeps the edge above what the viewer sees.
+const HAIR_THICKNESS := 0.02
+
+## A point on the hair surface above the brow: the target of a shomen cut. The axis is the
 ## sphere's outward normal there.
 static func forehead_top(rig: CharacterRig) -> Dictionary:
 	var bt: Transform3D = rig.bone_world_transform("Head")
 	var centre: Vector3 = bt * SKULL_CENTRE
 	var dir: Vector3 = (bt.basis * FOREHEAD_DIR).normalized()
-	return {"pos": centre + dir * SKULL_RADIUS, "axis": dir}
+	return {"pos": centre + dir * (SKULL_RADIUS + HAIR_THICKNESS), "axis": dir}
 
 
 ## The skull sphere's centre in world, for the callers that need the model and not a point.

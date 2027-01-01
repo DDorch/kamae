@@ -644,33 +644,6 @@ func _arm(m: Dictionary) -> void:
 	else:
 		pole_dir = pole_dir.normalized()
 	limb.pole.global_position = elbow + pole_dir * (la * 0.8 if carried else 0.05)
-	if m.has("land_contact"):
-		# The authored contact, solved as contact: the wrist is walked until the asked
-		# landmark (the tranchant's centre) rests on the asked surface (the crown), so
-		# the edge lands ON the skull instead of inside it. CarryTwist rolls the forearm
-		# between settles, moving the edge with it, so the walk repeats.
-		var lc: Array = m["land_contact"]
-		for _k in 3:
-			await st.settle(2)
-			var parts_a: PackedStringArray = str(lc[0]).split(".")
-			var parts_b: PackedStringArray = str(lc[1]).split(".")
-			var rig_a: CharacterRig = null
-			var rig_b: CharacterRig = null
-			for r_c in scene.characters:
-				if r_c.character_id == parts_a[0]:
-					rig_a = r_c
-				if r_c.character_id == parts_b[0]:
-					rig_b = r_c
-			if rig_a == null or rig_b == null:
-				break
-			var lm_a: Dictionary = Landmarks.resolve(rig_a, parts_a[1], parts_a[2])
-			var lm_b: Dictionary = Landmarks.resolve(rig_b, parts_b[1], parts_b[2])
-			if lm_a.is_empty() or lm_b.is_empty():
-				break
-			var gap_c: Vector3 = (lm_a["pos"] as Vector3) - (lm_b["pos"] as Vector3)
-			if gap_c.length() <= 0.004:
-				break
-			limb.target.global_position += gap_c
 	if m.has("curl"):
 		st.fingers(p[0], side, m["curl"])
 	if m.has("together"):
@@ -729,6 +702,7 @@ func _arm(m: Dictionary) -> void:
 		var mi := skd.find_bone(side + "LowerArm")
 		var ax := (wr2 - el2).normalized()
 		LimbTurn.set_world_basis(skd, mi, Basis(ax, deg_to_rad(float(m["twist"]))) * r.bone_world_transform(side + "LowerArm").basis)
+
 
 
 ## Numerical pose check: distance between a bone of one figure and a reference bone of another

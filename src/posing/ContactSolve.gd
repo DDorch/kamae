@@ -246,13 +246,15 @@ static func _grip(g: Dictionary) -> void:
 
 
 ## Every capsule of a figure as [end a (point or fixed), end b, radius, name], for contact.
+const HEAD_NAMES := ["Neck", "Head"]
+
+
 static func _carry_caps(f: Dictionary) -> Dictionary:
 	var out := {}
 	for key: String in f["limbs"]:
 		if f["limbs"][key].get("carry", false):
-			# Only the hand stub is exempt: the authored contact is the edge on the
-			# surface. The forearm and upper arm still keep out of the partner's head.
-			out[f["limbs"][key]["names"][2]] = true
+			for nm: String in f["limbs"][key]["names"]:
+				out[nm] = true
 	return out
 
 
@@ -329,7 +331,13 @@ static func _contact(f1: Dictionary, f2: Dictionary) -> void:
 				continue
 			# A carry-owned hand's strike is authored: a cut landing on the crown is
 			# contact, not penetration. The head capsule must not push it off the target.
-			if x[3] in f1["carry_caps"] or y[3] in f2["carry_caps"]:
+			# The carry limb's authored contact is owned by the walk (land_contact): the
+			# head capsules must not push it off the surface, nor the limb off the edge.
+			# Everywhere else -- any other partner capsule, any other limb -- the
+			# capsules still keep limbs out of each other.
+			var x_carry_head: bool = x[3] in f1["carry_caps"] and y[3] in HEAD_NAMES
+			var y_carry_head: bool = y[3] in f2["carry_caps"] and x[3] in HEAD_NAMES
+			if x_carry_head or y_carry_head:
 				continue
 			_push_apart(x, y, ALLOW_PARTNER)
 

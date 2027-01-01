@@ -101,6 +101,9 @@ func _initialize() -> void:
 		var bb2: Basis = uke.global_transform.basis.orthonormalized()
 		rows.append({"t": t, "plane_y": plane_y, "elbow_down": elbow_down,
 			"palm_y": palm.y, "ulnar_y": -s.y, "gap": gap.length(),
+			# Signed depth along the forehead normal at the hair surface: positive = the
+			# edge rests outside the hair, negative = it sinks inside skull or hair.
+			"depth": (gt["pos"] as Vector3 - ft["pos"] as Vector3).dot(ft["axis"] as Vector3),
 			"ulnar": -s, "palmv": palm, "fingerv": f,
 			"pose": seq.steps[idx]["pose"]})
 		last_gapfig = bb2.inverse() * gap
@@ -185,8 +188,8 @@ func _initialize() -> void:
 	print("ENDARM elbow_interior=%.1f deg (180 = straight) | finger-vs-continuation-axis=%.1f deg | sh-wrist %.3f of reach %.3f" % [elbow_ang, axis_miss, (wr2 - sh2).length(), reach])
 	print("ENDVECT ulnar=(%.3f,%.3f,%.3f) palm=(%.3f,%.3f,%.3f) finger=(%.3f,%.3f,%.3f)" %
 		[uv.x, uv.y, uv.z, pv.x, pv.y, pv.z, fv.x, fv.y, fv.z])
-	print("ENDGAP tranchant->forehead fig = %.3f,%.3f,%.3f | dist %.3f" %
-		[last_gapfig.x, last_gapfig.y, last_gapfig.z, end["gap"]])
+	print("ENDGAP tranchant->forehead fig = %.3f,%.3f,%.3f | dist %.3f | depth %+.3f (+ = outside hair)" %
+		[last_gapfig.x, last_gapfig.y, last_gapfig.z, end["gap"], end["depth"]])
 	print("END t=%.2f plane_y=%.3f elbow_down=%+.3f palm_y=%+.3f ulnar_y=%+.3f" %
 		[end["t"], end["plane_y"], end["elbow_down"], end["palm_y"], end["ulnar_y"]])
 	print("DESCENT %d frames judged, %d broken (plane not vertical or elbow up)" % [desc_n, desc_bad])
