@@ -59,56 +59,50 @@ func _initialize() -> void:
 			var ch_id: String = rig.character_id
 			for key in rig.limbs:
 				var limb = rig.limbs[key]
-				if not limb.is_arm:
-					continue
+				if not limb.is_arm or key.begins_with("Left") or ch_id != "uke1":
+					continue  # the left hand stays at its place; tori receives, untouched
 				var sk: Skeleton3D = rig.skeleton
-				var iua: int = sk.find_bone(("Right" if key.begins_with("Right") else "Left") + "UpperArm")
-				var ifo: int = sk.find_bone(("Right" if key.begins_with("Right") else "Left") + "LowerArm")
-				var ihc: int = sk.find_bone(("Right" if key.begins_with("Right") else "Left") + "Hand")
+				var iua: int = sk.find_bone("RightUpperArm")
+				var ifo: int = sk.find_bone("RightLowerArm")
+				var ihc: int = sk.find_bone("RightHand")
 				var sha: Vector3 = sk.get_bone_global_pose(iua).origin
 				var el: Vector3 = sk.get_bone_global_pose(ifo).origin
 				var wr: Vector3 = sk.get_bone_global_pose(ihc).origin
-				var chord := wr - sha
-				var clen := chord.length()
-				if clen < 1e-6:
-					continue
-				var c := chord / clen
-				var dp := Vector3.DOWN - c * c.dot(Vector3.DOWN)
-				if dp.length_squared() < 1e-3:
-					continue  # hanging chord: the authored azimuth memory keeps the side
-				dp = dp.normalized()
-				var upper := (el - sha).length()
-				var fore := (wr - el).length()
-				var mid := (sha + wr) * 0.5
-				var tt := (upper * upper - fore * fore + clen * clen) / (2.0 * clen)
-				var hh := sqrt(maxf(0.0, upper * upper - tt * tt)) * SIDE_FUDGE
-				var el_des := mid + c * tt + dp * hh
-				var dir_u_old := (el - sha).normalized()
-				var dir_u_new := (el_des - sha).normalized()
-				var dir_f_old := (wr - el).normalized()
-				var dir_f_new := (wr - el_des).normalized()
-				var pu: int = sk.get_bone_parent(iua)
-				var par_w: Transform3D = sk.get_bone_global_pose(pu) if pu >= 0 else sk.global_transform
-				var rot_u := _from_to(dir_u_old, dir_u_new)
+				# Hand world orientation, authored from the maintainer's spec (right hand):
+				# garde = edge back, palm inward; rise = edge down, palm inward-horizontal,
+				# fingers forward; frappe = edge forward, palm inward. Bone roles measured from
+				# the validated serve: palm = +X, ulnar = -Z, fingers = +Y.
+				var spec: Basis
+				if si == 0:
+					spec = Basis(Vector3(-1, 0, 0), Vector3(0, -1, 0), Vector3(0, 0, 1))
+				elif si == 1:
+					spec = Basis(Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 1, 0))
+				else:
+					spec = Basis(Vector3(-1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, -1))
+				var hand_w: Transform3D = Transform3D(rig.global_basis * spec, wr)
+				var hand_l: Transform3D = sk.get_bone_pose(ihc)
+				var fo_w_des := hand_w * hand_l.affine_inverse()
+				var dir_f_des: Vector3 = fo_w_des.basis * Vector3.UP
+				var fore_len: float = (wr - el).length()
+				var el_des: Vector3 = wr - dir_f_des * fore_len
+				var upper_len: float = (el - sha).length()
+				var dir_u_des: Vector3 = (el_des - sha).normalized()
+				var dir_u_old: Vector3 = (el - sha).normalized()
+				var stretch: float = (el_des - sha).length() - upper_len
+				var c_des := (wr - sha).normalized()
+				var dp := Vector3.DOWN - c_des * c_des.dot(Vector3.DOWN)
+				var vdev: float = -1.0
+				if dp.length_squared() > 1e-4:
+					var fold := ElbowPlane.fold_dir(sha, el_des, wr)
+					vdev = rad_to_deg(fold.normalized().angle_to(dp.normalized()))
+				var rot_u := _from_to(dir_u_old, dir_u_des)
 				var up_w_old: Transform3D = sk.get_bone_global_pose(iua)
 				var up_w_new: Transform3D = Transform3D(rot_u * up_w_old.basis, sha)
-				var up_l_new: Transform3D = par_w.affine_inverse() * up_w_new
-				var rot_f := _from_to(dir_f_old, dir_f_new)
-				var fo_w_old: Transform3D = sk.get_bone_global_pose(ifo)
-				var fo_w_new: Transform3D = Transform3D(rot_f * fo_w_old.basis, el_des)
-				# Compensate the twist about the new forearm axis so the validated tranchant
-				# (palm and ulnar axes, rigid with the hand local) keeps its world direction:
-				# moving the elbow into the vertical plane must not spin the edge away.
-				var hand_l: Transform3D = sk.get_bone_pose(ihc)
-				var palm_axis := Vector3(0, 0, -1)
-				var p_old: Vector3 = fo_w_old.basis * (hand_l.basis * palm_axis)
-				var p0: Vector3 = fo_w_new.basis * (hand_l.basis * palm_axis)
-				var y_ax := dir_f_new
-				var theta := atan2(p0.cross(p_old).dot(y_ax), p0.dot(p_old))
-				fo_w_new = Transform3D(Basis(y_ax, theta) * fo_w_new.basis, el_des)
-				var fo_l_new: Transform3D = up_w_new.affine_inverse() * fo_w_new
-				_write_into_pose(poses_dir, steps[si]["pose"], ch_id, sk, iua, ifo, up_l_new, fo_l_new)
-				print("authored elbow %s %s/%s" % [steps[si]["pose"], ch_id, key])
+				var pu: int = sk.get_bone_parent(iua)
+				var par_w: Transform3D = sk.get_bone_global_pose(pu) if pu >= 0 else sk.global_transform
+				_write_into_pose(poses_dir, steps[si]["pose"], ch_id, sk, iua, ifo,
+						par_w.affine_inverse() * up_w_new, up_w_new.affine_inverse() * fo_w_des)
+				print("authored hand %s %s/%s stretch=%.3f vdev=%.1f" % [steps[si]["pose"], ch_id, key, stretch, vdev])
 	quit()
 
 
