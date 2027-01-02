@@ -68,10 +68,37 @@ func _initialize() -> void:
 				var sha: Vector3 = sk.get_bone_global_pose(iua).origin
 				var el: Vector3 = sk.get_bone_global_pose(ifo).origin
 				var wr: Vector3 = sk.get_bone_global_pose(ihc).origin
-				# Hand world orientation, authored from the maintainer's spec (right hand):
-				# garde = edge back, palm inward; rise = edge down, palm inward-horizontal,
-				# fingers forward; frappe = edge forward, palm inward. Bone roles measured from
-				# the validated serve: palm = +X, ulnar = -Z, fingers = +Y.
+				# The maintainer's arbitration: the hand yields — its local is an authored
+				# command, not a rigid carry. The elbow takes the vertical plane through the
+				# chord (closed form, lengths and wrist kept); the forearm world takes the
+				# parallel-transported twist; the hand local is derived from the world spec.
+				var chord := wr - sha
+				var clen := chord.length()
+				var c := chord / clen
+				var dp := Vector3.DOWN - c * c.dot(Vector3.DOWN)
+				var el_des: Vector3 = el
+				var vdev: float = -1.0
+				if dp.length_squared() > 1e-4:
+					dp = dp.normalized()
+					var upper := (el - sha).length()
+					var fore := (wr - el).length()
+					var mid := (sha + wr) * 0.5
+					var tt := (upper * upper - fore * fore + clen * clen) / (2.0 * clen)
+					var hh := sqrt(maxf(0.0, upper * upper - tt * tt))
+					el_des = mid + c * tt + dp * hh
+				var dir_u_old: Vector3 = (el - sha).normalized()
+				var dir_u_new: Vector3 = (el_des - sha).normalized()
+				var dir_f_old: Vector3 = (wr - el).normalized()
+				var dir_f_new: Vector3 = (wr - el_des).normalized()
+				var rot_u := _from_to(dir_u_old, dir_u_new)
+				var up_w_old: Transform3D = sk.get_bone_global_pose(iua)
+				var up_w_new: Transform3D = Transform3D(rot_u * up_w_old.basis, sha)
+				var rot_f := _from_to(dir_f_old, dir_f_new)
+				var fo_w_old: Transform3D = sk.get_bone_global_pose(ifo)
+				var fo_w_new: Transform3D = Transform3D(rot_f * fo_w_old.basis, el_des)
+				# Hand world from the maintainer's spec (right hand): garde edge back palm
+				# inward; rise edge down palm inward-horizontal fingers forward; frappe edge
+				# forward palm inward. Bone roles measured: palm = +X, ulnar = -Z, fingers = +Y.
 				var spec: Basis
 				if si == 0:
 					spec = Basis(Vector3(-1, 0, 0), Vector3(0, -1, 0), Vector3(0, 0, 1))
@@ -80,34 +107,21 @@ func _initialize() -> void:
 				else:
 					spec = Basis(Vector3(-1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, -1))
 				var hand_w: Transform3D = Transform3D(rig.global_basis * spec, wr)
-				var hand_l: Transform3D = sk.get_bone_pose(ihc)
-				var fo_w_des := hand_w * hand_l.affine_inverse()
-				var dir_f_des: Vector3 = fo_w_des.basis * Vector3.UP
-				var fore_len: float = (wr - el).length()
-				var el_des: Vector3 = wr - dir_f_des * fore_len
-				var upper_len: float = (el - sha).length()
-				var dir_u_des: Vector3 = (el_des - sha).normalized()
-				var dir_u_old: Vector3 = (el - sha).normalized()
-				var stretch: float = (el_des - sha).length() - upper_len
-				var c_des := (wr - sha).normalized()
-				var dp := Vector3.DOWN - c_des * c_des.dot(Vector3.DOWN)
-				var vdev: float = -1.0
-				if dp.length_squared() > 1e-4:
-					var fold := ElbowPlane.fold_dir(sha, el_des, wr)
-					vdev = rad_to_deg(fold.normalized().angle_to(dp.normalized()))
-				var rot_u := _from_to(dir_u_old, dir_u_des)
-				var up_w_old: Transform3D = sk.get_bone_global_pose(iua)
-				var up_w_new: Transform3D = Transform3D(rot_u * up_w_old.basis, sha)
+				var hand_l_new: Transform3D = fo_w_new.affine_inverse() * hand_w
 				var pu: int = sk.get_bone_parent(iua)
 				var par_w: Transform3D = sk.get_bone_global_pose(pu) if pu >= 0 else sk.global_transform
+				var fold := ElbowPlane.fold_dir(sha, el_des, wr)
+				if dp.length_squared() > 1e-4:
+					vdev = rad_to_deg(fold.normalized().angle_to(dp.normalized()))
 				_write_into_pose(poses_dir, steps[si]["pose"], ch_id, sk, iua, ifo,
-						par_w.affine_inverse() * up_w_new, up_w_new.affine_inverse() * fo_w_des)
-				print("authored hand %s %s/%s stretch=%.3f vdev=%.1f" % [steps[si]["pose"], ch_id, key, stretch, vdev])
+						par_w.affine_inverse() * up_w_new, up_w_new.affine_inverse() * fo_w_new,
+						hand_l_new)
+				print("authored %s %s/%s vdev=%.1f" % [steps[si]["pose"], ch_id, key, vdev])
 	quit()
 
 
 func _write_into_pose(poses_dir: String, pose_name: String, ch_id: String, sk: Skeleton3D,
-		iua: int, ifo: int, up_l: Transform3D, fo_l: Transform3D) -> void:
+		iua: int, ifo: int, up_l: Transform3D, fo_l: Transform3D, hand_l: Transform3D) -> void:
 	var path := poses_dir + "/" + pose_name + ".json"
 	var pf := FileAccess.open(path, FileAccess.READ)
 	var doc = JSON.parse_string(pf.get_as_text())
@@ -117,6 +131,7 @@ func _write_into_pose(poses_dir: String, pose_name: String, ch_id: String, sk: S
 			continue
 		ch["bones"][side + "UpperArm"] = _quat_list(up_l.basis)
 		ch["bones"][side + "LowerArm"] = _quat_list(fo_l.basis)
+		ch["bones"][side + "Hand"] = _quat_list(hand_l.basis)
 	var wf := FileAccess.open(path, FileAccess.WRITE)
 	wf.store_string(JSON.stringify(doc))
 
